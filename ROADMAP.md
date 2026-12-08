@@ -1,6 +1,6 @@
 # Ravenmarrow: Roadmap
 
-**Current version:** 3.5 · Nov 19 2026
+**Current version:** 3.6.3 · Dec 8 2026
 **Live URL:** https://motbuchanan.github.io/ravenmarrow/ (repo: ravenmarrow, files at the root)
 **What it is:** A gothic Norse boss-battle game drawn entirely in code. A gift build inspired by a mobile Viking strategy RPG, built around boss fights, a warrior roster, and a light village. No money, no accounts, no data leaves the phone.
 
@@ -51,6 +51,35 @@ Her weekend feedback: had a blast, got far, played between Vikingard raids. Comb
 - Attack styles per warrior look (HSTYLE) and per enemy shape (FSTYLE) in ui.js: body moves (release), projectiles (orb, arrow, ravens, sound ring, embers), impact variants (stab, cleave, claw marks, bite, slam rings), random variant + timing jitter on every strike.
 - Engine: PASSIVES (one per warrior), TRICKS per enemy shape (poison, bleed, blind, all-hit), AFFIXES elites (Armored, Frenzied, Vampiric, Hulking) from realm 2 on, DoT/miss/endure events. Tutorial fight has no tricks. Foe stats raised ~12% to offset passives (sim curve unchanged).
 - Village clarity: Now/Next numbers on every building, before/after squad stats on upgrade, bonus chips at the top of every fight, stat annotations on warrior pages.
+
+## Shipped in 3.6.3 (Dec 8 2026) - Yule event Phase 3: the Yule Trader
+- "Yule Trader" button on the Long Night screen. Prices in Embers; full clear (600) plus a few Hunts buys most of it.
+- Gear (RM.YULE_GEAR, 120 each, one of each while owned): Frost-Bitten Axe (crit), Hunt-Spear (speed), Yule-Cat Furs (block), Grýla's Hide (mending), Ember of the Long Night (mending charm, Ultimate), Hunt-Horn (rage charm, battle-fire). Epic, one fixed affix, tier = frontier() + 1 at purchase (RM.makeYuleItem). Item field `yule` kept by migrate(); itemName() uses the Yule name. Equip Best weights untouched.
+- Decorations (RM.DECOR, bought once): d_log 40, d_bough 40, d_lantern 50, d_wreath 60, d_goat 80 (2x2), d_tree 100 (2x2). Code-drawn (ART.decor). Placed on free ground when bought, moved in Edit layout (tray buttons for any unplaced). In raids they are plain ground (role 'plot'), proven by a same-seed test. Tapping one shows its name.
+- Decorations never leave her phone: packLayout() drops any key not in LK, so Arena publishing and packed recipes never carry them.
+- The event ends at local midnight Dec 31 2026 (yuleOpen()): the card, hunts, Hunt raids, trader, snow and the snow switch disappear. Bought gear and placed decorations stay.
+- Review fixes (break-it, separate reviewer): Wild Hunt reports capped at 3 so they never push out friend or night raids; the Hunt costs no troops (Garrison fights, nobody is lost); a full Armory stops a trader purchase before charging; decorations never seal the village (editCheck runs the gap check without them) and new ones are placed off paths; midnight guards on hunt Next/Again/Retry; help rule limited to Saga nodes. Also fixed an older bug: leaving the Village tab mid-edit now ends edit mode (the line had slipped inside a comment).
+- Tests: yule3.py (browser).
+
+## Shipped in 3.6.2 (Dec 8 2026) - Yule event Phase 2: the Wild Hunt rides
+- From the Long Night screen, "Call the Hunt": an event raid on her own layout (Watch it or Let it play out), same sim as Night Raids (raidRecipe + simRaid, SIM_VER unchanged).
+- Raiders: one per leg (Door-Slammer troll, Hunt-Rider, Yule Kitten cat), new raider figures r_troll, r_rider, r_cat; RAID_SHAPE knobs only.
+- Never touches coffers, troops (from 3.6.3) or the Night Raid clock. Pays Embers: 20 + 40 x share held, +20 on a win (huntEmbers). No timer.
+- HUNT_K per Hall [2.0, 0.9, 0.6, 1.5, 0.92] (huntsweep.js: 80/69/72/65/69% held with the starter layout).
+- Reports: kind 'hunt', shown as "Held/Overrun · Wild Hunt" with Embers; HUD title "The Wild Hunt".
+- Village snow while the event is open: white caps on upper blocks and drifts on open ground (cosmetic part id 'snow', no key, never in edit mode). Settings > Village snow. MATS 34 to 37 added (snow, ice glow, straw, evergreen).
+- Tests: huntsweep.js (Node), yule2.py (browser).
+
+## Shipped in 3.6.1 (Dec 8 2026)
+- The Yule Cat's face redrawn (Mot: it looked strange): slanted eyes with slit pupils, brows, nose, open mouth with fangs; the body rim line no longer crosses the face.
+
+## Shipped in 3.6 (Dec 8 2026) - Yule event Phase 1: the Long Night hunts
+- A Yule card at the top of the Saga opens the Long Night: 12 hunts in 3 legs of 4 (the Yule Lads to Grýla, the Wild Hunt to the Hunt-Lord, the Long Dark to the Yule Cat).
+- New code-drawn foe shapes troll, rider and cat, with tricks Boulder, Ride Down and Pounce. Data: RM.YULE, RM.yuleEncounter(leg, s, r), RM.yuleEmbers(leg, s, first).
+- Hunts scale to the realm she is fighting in (frontier()), leg strength .96 / .98 / 1.03 (yulebal.js: bosses about 85% / 75% / 65% for a squad sized to its realm).
+- Yule Embers: first clears 30 / 40 / 50 per fight and 80 per boss (600 for all 12), replays a third. Losing costs nothing.
+- Save: S.yule {embers, won, hunts, raids, bought, decor}, S.set.snow. Open until Jan 1 2027 by her phone's date (yuleOpen(), UI only).
+- Tests: yulecheck.js (Node), yulebal.js (balance), yule1.py (browser).
 
 ## Shipped in 3.5 (Nov 19 2026) - Living Village Phase 5
 - Arena on real villages. Raid a rival: your squad and Skirmish band attack their published layout (their levels, their squad and Garrison defend). Watch it or let it play out. Win by tearing down half the village or the Hall. Rating +20/-10, loot and Skirmish losses (Infirmary saves some) as before. Practice spar attacks your own layout, no rating.
@@ -190,7 +219,7 @@ Shipped in 1.6 as async warbands on Firebase (anonymous auth + Firestore, band c
 
 ## Open queue (expansion ideas, in rough priority)
 1. Feedback from the warband on Arena raids (balance knobs: ARENA_TUNE in engine.js)
-2. Open question for Mot: real proximity bonuses (for example a building next to the Forge or under a tower gaining something). Not in the rules yet; would bump SIM_VER
+2. Parked by Mot (Nov 19 2026): real proximity bonuses (for example a building next to the Forge or under a tower gaining something). Not in the rules; would bump SIM_VER. Build only if he asks
 3. Her feedback after play
 4. Realm VI and beyond (each realm = 1 entry in REALMS + 1 foe shape if new)
 5. Warrior stars / ascension past the level cap

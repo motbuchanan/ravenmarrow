@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- Ravenmarrow v__VER__ · __DATE__ -->
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="build" content="__VER__">
+<meta name="build-date" content="__DATE__">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050304">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ravenmarrow">
+<title>Ravenmarrow</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+__FONTS__
+__CSS__
+</style>
+</head><body>
+<div id="app">
+ <div id="bg"></div>
+ <div class="ash" id="ash"></div>
+ <canvas id="atmo"></canvas><div id="skyflash"></div>
+ <section class="screen on" id="title">
+  <div class="tart" aria-hidden="true"><img src="rm-title.webp" alt=""><i class="tglowm"></i><i class="tfog"></i></div>
+  <div id="ravenMark" style="margin-bottom:6px"></div>
+  <div class="logo">RAVENMARROW</div>
+  <div class="tagline">A saga of the restless dead</div>
+  <button class="btn blood" id="startBtn">Begin the saga</button>
+  <button class="ghost" id="howTitle">How to play</button>
+  <button class="ghost" id="introTitle">Watch the intro</button>
+ </section>
+ <section class="screen" id="hub">
+  <div class="topbar"><div id="curs" style="display:flex;gap:6px;flex-wrap:wrap"></div><button class="gear helpbtn" id="helpBtn" aria-label="Help: tap, then tap anything">?</button><button class="gear" id="bookBtn" aria-label="Saga Journal" style="margin-left:6px"></button><button class="gear" id="gearBtn" aria-label="Settings" style="margin-left:6px"></button></div>
+  <div class="panel" id="panel"></div>
+  <nav class="tabs">
+   <button class="tab on" data-tab="saga"><span class="r">&#5835;</span>SAGA</button>
+   <button class="tab" data-tab="warriors"><span class="r">&#5833;</span>WARRIORS</button>
+   <button class="tab" data-tab="village"><span class="r">&#5839;</span>VILLAGE<span class="dot" id="vdot" style="display:none"></span></button>
+   <button class="tab" data-tab="raid"><span class="r">&#5854;</span>WAR</button>
+  </nav>
+ </section>
+ <section class="screen" id="battle">
+  <div class="btop"><button class="iconbtn" id="fleeB">&#8249; FLEE</button><div class="toggle" id="autoT"><button data-m="auto">AUTO</button><button data-m="manual">MANUAL</button></div><button class="iconbtn" id="speedB">1x</button><button class="iconbtn helpbtn" id="helpB" aria-label="Help">?</button></div>
+  <div class="btitle"><div class="bn" id="bn"></div><div class="bs" id="bs"></div><div id="vchips"></div></div>
+  <div id="foes"></div>
+  <div class="blog" id="blog"></div>
+  <div id="party"></div>
+  <div id="skills"></div>
+ </section>
+ <canvas id="fxc"></canvas>
+ <div id="intro" aria-label="Intro"></div>
+ <div id="whisper"><p></p></div>
+ <div id="flipmsg">ᛊᚺᛖ ᛊᛖᛖᛊ ᛃᛟᚢ<br><b>SHE SEES YOU</b></div>
+ <div id="hurtflash"></div>
+ <div id="fortAnchor" style="position:absolute;top:22%;left:8%;width:2px;height:2px;pointer-events:none"></div>
+ <div id="ultflash"><div class="ur"></div><div class="un"></div></div>
+ <div id="bossintro"><div class="a"></div><div class="b"></div></div>
+ <div class="banner" id="banner"><div class="t"></div><button class="btn small blood go">Update</button><button class="btn small x" aria-label="Dismiss">&#10005;</button></div>
+ <div class="veil" id="veil"></div>
+ <div id="coach"></div>
+ <div class="toast" id="toast"></div>
+</div>
+<script>
+__ENGINE__
+__ART__
+__UI__
+</script>
+</body></html>
