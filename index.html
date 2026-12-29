@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Ravenmarrow v3.5 · Nov 19 2026 -->
+<!-- Ravenmarrow v3.6.3 · Dec 8 2026 -->
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="build" content="3.5">
-<meta name="build-date" content="Nov 19 2026">
+<meta name="build" content="3.6.3">
+<meta name="build-date" content="Dec 8 2026">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#050304">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -674,6 +674,37 @@ body.help-on #vmap .vilcv{outline:1px dashed rgba(240,192,96,.75);outline-offset
 .repcard.arena{border-color:rgba(192,57,43,.55);background:linear-gradient(90deg,rgba(90,16,24,.55),rgba(20,10,12,.6))}.repcard.arena b{color:#f2a090}
 .repcard b{font-family:cinzel,serif;color:#e6cf9c}.repcard small{color:#8a7a68}
 .repcard .btn{align-self:flex-start;margin-top:4px}
+/* v3.6 Yule: the Long Night */
+.yulecard{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;overflow:hidden;border-color:#5f8fb0;background:linear-gradient(160deg,rgba(10,22,38,.94),rgba(4,8,14,.96));box-shadow:0 0 16px rgba(127,224,255,.18),inset 0 0 22px #000}
+.yulecard:active{transform:scale(.99)}
+.yulecard .rname{font-family:cinzeldec;font-size:17px;letter-spacing:1px;color:#e6f4ff}
+.yulecard .rsub{font-family:fell;font-style:italic;font-size:13px;color:#9fb8c8}
+.yart{width:64px;height:72px;flex:none;filter:drop-shadow(0 0 8px rgba(127,224,255,.35))}
+.yart svg{width:100%;height:100%}
+.ytag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#7fe0ff}
+.ymeter{display:inline-block;width:90px;height:6px;background:#0a1420;border:1px solid #2d4a60;vertical-align:middle}
+.ymeter i{display:block;height:100%;background:linear-gradient(90deg,#3a8ab0,#bff0ff)}
+.ember{display:inline-flex;align-items:center;gap:3px;color:#bff0ff;font-weight:600}
+.ember .ico,.loot .ico{vertical-align:middle}
+.ysnow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#eef6ff 50%,transparent 51%),radial-gradient(1px 1px at 70% 60%,#eef6ff 50%,transparent 51%),radial-gradient(2px 2px at 45% 80%,#dfeeff 50%,transparent 51%),radial-gradient(1px 1px at 85% 20%,#eef6ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 10% 75%,#eef6ff 50%,transparent 51%);background-size:120px 120px;opacity:.55;animation:ysnow 9s linear infinite}
+@keyframes ysnow{from{background-position:0 0}to{background-position:-30px 120px}}
+@media (prefers-reduced-motion:reduce){.ysnow{animation:none}}
+.ysheet .yleg{border-color:#35566e}
+.ysheet .yleg .rname{color:#e6f4ff}
+.yhunt .rname{font-family:cinzeldec;font-size:15px;letter-spacing:1px;color:#e6f4ff}
+.yhunt .rsub{font-family:fell;font-style:italic;font-size:13px;color:#9fb8c8;line-height:1.35}
+.yhunt{border-color:#35566e}
+.tsheet .tsec{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7fe0ff;margin:12px 0 6px}
+.trow{display:flex;gap:10px;align-items:center;border:1px solid #2d4a60;background:rgba(6,12,20,.7);padding:8px;margin-bottom:8px}
+.trow .trico{width:44px;height:44px;flex:none}
+.trow .trico svg{width:100%;height:100%}
+.trow .tbody{flex:1;min-width:0}
+.trow .tbody b{display:block;color:#e6f4ff}
+.trow .tbody p{margin:2px 0 0;font-size:13px;color:#b8c4cc}
+.trow .tkind{color:#c890ff;font-size:11px}
+.trow .tfx{color:#9fe8c0!important;font-size:12px!important}
+.trow .btn{flex:none;min-width:76px}
+.vtray.yule{border-color:#5f8fb0;color:#bff0ff}
 
 </style>
 </head><body>
@@ -963,6 +994,9 @@ const TRICKS = {
  wraith:{n:'Wail', d:'screams at everyone', aoe:.55},
  serpent:{n:'Venom Bite', d:'poisons', k:'dot', v:.07, t:3},
  dragon:{n:'Scorch', d:'burns everyone', aoe:.6},
+ troll:{n:'Boulder', d:'smashes everyone', aoe:.5},
+ rider:{n:'Ride Down', d:'tramples', k:'dot', v:.06, t:3, mult:1.15},
+ cat:{n:'Pounce', d:'blinds', k:'blind', mult:1.1},
 };
 const AFFIXES = [
  {id:'armored', n:'Armored', d:'double defense'},
@@ -1017,6 +1051,61 @@ const REALMS = [
   boss:{n:'Jormungandr', t:'The World Serpent', shape:'serpent', sig:'Coil of the World', sigDesc:'the sea itself crushes the squad'}},
 ];
 const STAGES = 4; // 3 fights + boss
+
+// ---------- v3.6 YULE: the Long Night event (open until Jan 1 2027, see yuleOpen() in ui.js) ----------
+// Three legs of four fights, each ending in a boss, the same shape as a realm. Strength follows the realm she is in.
+const YULE = {id:'yule', name:'The Long Night', sub:'Yule. The sun is gone and the Hunt is riding.', sky:['#02040a','#0a1626','#05080e'], moon:'#cfe8ff', eye:'#7fe0ff',
+ legs:[
+  {name:'The Yule Lads', sub:'Thirteen brothers come down from the mountain, one each night', k:.96,
+   foes:[{n:'Door-Slammer',shape:'troll'},{n:'Sausage-Swiper',shape:'troll'},{n:'Frost Crow',shape:'bird'}],
+   boss:{n:'Grýla', t:'Mother of the Yule Lads', shape:'troll', sig:'The Sack', sigDesc:'she drags the whole squad toward her sack'}},
+  {name:'The Wild Hunt', sub:'Riders in the storm. Do not look up.', k:.98,
+   foes:[{n:'Hunt-Rider',shape:'rider'},{n:'Storm Hound',shape:'beast'},{n:'Oskorei Shade',shape:'wraith'}],
+   boss:{n:'The Hunt-Lord', t:'Leader of the Oskorei', shape:'rider', sig:'The Horn', sigDesc:'the Hunt answers his horn and rides over the squad'}},
+  {name:'The Long Dark', sub:'Whoever got nothing new to wear for Yule, the Cat eats', k:1.03,
+   foes:[{n:'Yule Kitten',shape:'cat'},{n:'Snow-Wight',shape:'wraith'},{n:'Ice Troll',shape:'troll'}],
+   boss:{n:'The Yule Cat', t:'Jólakötturinn, taller than the houses', shape:'cat', sig:'Hunger of the Long Night', sigDesc:'it pounces on the whole squad'}},
+ ]};
+function yuleEncounter(leg, s, r){
+ const L = YULE.legs[leg], mult = L.k, list = [];
+ if (s === STAGES - 1){ list.push(makeFoe(r, s, L.boss, true, mult)); if (r >= 2) list.push(makeFoe(r, s, L.foes[0], false, .8 * mult)); }
+ else { const n = s === 0 ? 2 : 3; for (let i = 0; i < n; i++) list.push(makeFoe(r, s, L.foes[(s + i) % L.foes.length], false, mult)); }
+ sprinkleElites(list, r, .25);
+ list.forEach(f => { f.yule = true; });
+ return list;
+}
+// Embers for a won hunt: first clears pay more, replays a third, never nothing
+function yuleEmbers(leg, s, first){ const base = s === STAGES - 1 ? 80 : 30 + 10 * leg; return first ? base : Math.max(5, Math.round(base / 3)); }
+
+// ---------- v3.6.3 THE YULE TRADER: fixed, named gear and village decorations, bought with Embers ----------
+// Gear is chosen, never rolled: Epic rarity, one fixed affix, tier set at purchase to the realm she is in.
+const YULE_GEAR = [
+ {id:'y_axe', slot:'weapon', kind:'axe', n:'Frost-Bitten Axe', aff:'crit', price:120, d:'An axe that never warms. Hits land harder and crit more often.'},
+ {id:'y_spear', slot:'weapon', kind:'spear', n:'Hunt-Spear', aff:'spd', price:120, d:'Dropped by a rider of the Wild Hunt. Light and fast.'},
+ {id:'y_furs', slot:'armor', kind:'furs', n:'Yule-Cat Furs', aff:'guard', price:120, d:'Black fur that blunts a blow. New clothes for Yule, so the Cat passes you by.'},
+ {id:'y_hide', slot:'armor', kind:'bone', n:'Grýla\'s Hide', aff:'regen', price:120, d:'Troll-hide that knits itself shut. Heals a little each turn.'},
+ {id:'y_ember', slot:'charm', kind:'stone', main:'regen', aff:'ult', n:'Ember of the Long Night', price:120, d:'A coal that burns blue. Mending, and harder Ultimates.'},
+ {id:'y_horn', slot:'charm', kind:'totem', main:'rage', aff:'start', n:'Hunt-Horn', price:120, d:'Blow it and the blood rises. More rage, and fights start with some.'},
+];
+function makeYuleItem(def, tier){
+ tier = Math.max(1, Math.min(6, tier | 0));
+ const it = {id:'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), slot:def.slot, kind:def.kind, tier, r:3, plus:0, fx:{}, yule:def.id};
+ if (def.slot === 'weapon') it.fx.atk = +(0.05 + 0.04 * tier).toFixed(3);
+ if (def.slot === 'armor'){ it.fx.hp = +(0.05 + 0.04 * tier).toFixed(3); it.fx.def = +(0.03 + 0.02 * tier).toFixed(3); }
+ if (def.main){ it.main = def.main; it.fx[def.main] = GEAR_FX[def.main].v(tier); }
+ it.fx[def.aff] = (it.fx[def.aff] || 0) + GEAR_FX[def.aff].v(tier) * .5; it.aff = [def.aff];
+ it.name = def.n;
+ return it;
+}
+// decorations: cosmetic only. In raids they are plain ground (raidItem gives them role 'plot', hp 0, not solid).
+const DECOR = [
+ {id:'d_log', n:'Yule Log Fire', fp:[1, 1], price:40, d:'A log that burns all through the Long Night.'},
+ {id:'d_bough', n:'Evergreen Boughs', fp:[1, 1], price:40, d:'Green that does not die in the dark.'},
+ {id:'d_lantern', n:'Rune Lantern', fp:[1, 1], price:50, d:'Cold blue light to keep the Hunt honest.'},
+ {id:'d_wreath', n:'Bone and Candle Wreath', fp:[1, 1], price:60, d:'Old bones, new candles.'},
+ {id:'d_goat', n:'Straw Yule Goat', fp:[2, 2], price:80, d:'Every village needs one. Somebody always tries to burn it.'},
+ {id:'d_tree', n:'Sacred Evergreen', fp:[2, 2], price:100, d:'Hung with runes and little bones.'},
+];
 
 function realmFactor(r, s){ return Math.pow(1 + 0.9 * r, 1.45) * (1 + 0.13 * s); }
 
@@ -1117,6 +1206,7 @@ function makeItem(slot, tier, rng, bias, forceR){
  return it;
 }
 function itemName(it, kind){
+ if (it.yule){ const y = YULE_GEAR.find(g => g.id === it.yule); if (y) return y.n; }
  kind = kind || GEAR_KINDS[it.slot].find(k => k.k === it.kind) || {n:'Relic'};
  const suf = it.main ? ' of ' + GEAR_FX[it.main].n : it.aff && it.aff.length ? ' of ' + GEAR_FX[it.aff[0]].n : '';
  return (it.slot === 'charm' ? '' : GEAR_TIER[it.tier] + ' ') + kind.n + suf;
@@ -1167,6 +1257,7 @@ const BUILDINGS = [
 // v3.0 base layout: footprints in tiles (default 3x3), what each Hall level unlocks, and the starter village
 const FP = {hall:[4, 4], tower:[2, 2], pits:[2, 2], wall:[1, 1]};
 const BDEFS = {}; BUILDINGS.forEach(b => { BDEFS[b.id] = {fp:FP[b.id] || [3, 3]}; });
+DECOR.forEach(d => { BDEFS[d.id] = {fp:d.fp}; });  // v3.6.3 decorations
 const UNLOCKS = {tower:[1, 1, 2, 2, 3], pits:[1, 1, 2, 2, 3], wall:[80, 92, 104, 116, 128]}; // index = Hall level - 1
 function unlocked(k, hall){ const t = UNLOCKS[k]; return t ? t[Math.max(1, Math.min(5, hall || 1)) - 1] : 1; }
 const STARTER = {ring:[4, 4, 23, 23], gate:[[13, 23], [14, 23]], items:[
@@ -1206,7 +1297,8 @@ const IDLE_CAP_H = 10;
 const RAID_SHAPE = {
  draugr:{speed:.85, range:.7, prefer:'any', wallMult:2.2, hpMul:1}, beast:{speed:1.5, range:.7, prefer:'any', wallMult:1, hpMul:.85},
  bird:{speed:1.3, range:.7, prefer:'def', fly:true, wallMult:1, hpMul:.6}, wraith:{speed:1, range:2.4, prefer:'def', wallMult:1, hpMul:.85},
- serpent:{speed:.75, range:.8, prefer:'any', wallMult:1.5, hpMul:1.3}, dragon:{speed:.9, range:2.6, prefer:'any', wallMult:1, hpMul:1.2, splash:1.6}};
+ serpent:{speed:.75, range:.8, prefer:'any', wallMult:1.5, hpMul:1.3}, dragon:{speed:.9, range:2.6, prefer:'any', wallMult:1, hpMul:1.2, splash:1.6},
+ troll:{speed:.7, range:.8, prefer:'any', wallMult:2.6, hpMul:1.4}, rider:{speed:1.7, range:.8, prefer:'def', wallMult:1, hpMul:.9}, cat:{speed:1.4, range:.8, prefer:'any', wallMult:1.2, hpMul:1.1}};  // v3.6.2 Wild Hunt shapes: knob values only, no new sim rules
 const RAID_TUNE = {pack:3, foeHp:1, foeAtk:1, heroAtk:2.6, heroHp:1.5, bldHp:1, towerDmg:1};
 const RANGED_LOOK = {bow:1, witch:1, raven:1, horn:1};
 // kb scales building life to the horde's hitting power, kh scales tower and trap damage to the horde's life,
@@ -1457,7 +1549,7 @@ function loot(r, s, raid){
  return o;
 }
 
-return {RARITY, GEAR_KINDS, GEAR_TIER, GEAR_FX, FX_CAP, makeItem, itemName, itemFx, gearFx, craftCost, upgradeCost, sellValue, MAX_PLUS, KIT_MAX, kitCost, bmax, mineRate, runeRate, campCap, TROOPS, bandStats, makeBand, survivors, PASSIVES, TRICKS, AFFIXES, makeElite, sprinkleElites, RELICS, relicFx, WARRIORS, SKILLS, REALMS, STAGES, BUILDINGS, BDEFS, UNLOCKS, unlocked, STARTER, RAID_SHAPE, RAID_TUNE, raidItem, raidRecipe, ARENA_TUNE, arenaRecipe, RANGED_LOOK, VMAX, IDLE_CAP_H, Battle, makeHero, makeFoe, encounter, loot, levelCost, levelCap, buildCost, idleRate, power, levelMult, realmFactor, hasBuff, pick};
+return {YULE, yuleEncounter, yuleEmbers, YULE_GEAR, makeYuleItem, DECOR, RARITY, GEAR_KINDS, GEAR_TIER, GEAR_FX, FX_CAP, makeItem, itemName, itemFx, gearFx, craftCost, upgradeCost, sellValue, MAX_PLUS, KIT_MAX, kitCost, bmax, mineRate, runeRate, campCap, TROOPS, bandStats, makeBand, survivors, PASSIVES, TRICKS, AFFIXES, makeElite, sprinkleElites, RELICS, relicFx, WARRIORS, SKILLS, REALMS, STAGES, BUILDINGS, BDEFS, UNLOCKS, unlocked, STARTER, RAID_SHAPE, RAID_TUNE, raidItem, raidRecipe, ARENA_TUNE, arenaRecipe, RANGED_LOOK, VMAX, IDLE_CAP_H, Battle, makeHero, makeFoe, encounter, loot, levelCost, levelCap, buildCost, idleRate, power, levelMult, realmFactor, hasBuff, pick};
 })();
 
 
@@ -1573,6 +1665,55 @@ function foeArt(shape, eye, boss, rim){
    <path d="M-4 -102 L0 -84 L4 -102z" fill="#3a3036"/>
    <circle cx="-7" cy="-110" r="7" fill="url(#${id}e)"/><circle cx="7" cy="-110" r="7" fill="url(#${id}e)"/>
    <path d="M-6 14 L-10 30 M6 14 L10 30" stroke="#2a2024" stroke-width="2"/>
+  </g>`; break;
+  case 'troll': g = `<g transform="translate(130 300)">
+   <path d="M-96 0 C-104 -40 -100 -90 -84 -130 C-74 -158 -50 -178 -20 -184 L20 -184 C50 -178 76 -160 88 -128 C100 -92 104 -40 98 0 L70 0 L62 -34 L48 0 L20 0 L14 -40 L-14 -40 L-20 0 L-48 0 L-60 -32 L-70 0z" fill="${body}"/>
+   <path d="M-84 -128 C-108 -100 -118 -60 -120 -20 L-124 6 L-112 4 L-108 -14 L-102 6 L-94 4 L-98 -24 C-92 -60 -82 -92 -66 -112z" fill="${limb}"/>
+   <path d="M84 -128 C108 -100 118 -60 120 -20 L124 6 L112 4 L108 -14 L102 6 L94 4 L98 -24 C92 -60 82 -92 66 -112z" fill="${limb}"/>
+   <path d="M-46 -176 C-60 -206 -50 -246 -16 -258 C10 -266 44 -254 52 -224 C58 -200 50 -182 40 -174z" fill="${body}"/>
+   <path d="M-6 -222 C4 -210 14 -196 12 -180 C6 -184 0 -192 -6 -200z" fill="#2a2024"/>
+   <path d="M-50 -236 C-70 -246 -84 -238 -92 -226 C-76 -230 -64 -226 -52 -220z M50 -236 C70 -246 84 -238 92 -226 C76 -230 64 -226 52 -220z" fill="${limb}"/>
+   ${boss ? `<path d="M-30 -254 C-44 -280 -40 -300 -24 -312 C-30 -292 -24 -276 -16 -262z M30 -254 C44 -280 40 -300 24 -312 C30 -292 24 -276 16 -262z" fill="${body}"/><path d="M30 -254 C44 -280 40 -300 24 -312" stroke="${r}" stroke-width="1.6" fill="none"/>
+   <g fill="${body}"><path d="M86 -40 C110 -30 126 -6 122 4 L114 2 C114 -10 104 -24 88 -30z"/><path d="M80 -20 C100 -6 106 6 100 10 L94 6 C94 0 88 -8 78 -12z"/><path d="M-86 -40 C-110 -30 -126 -6 -122 4 L-114 2 C-114 -10 -104 -24 -88 -30z"/></g>` : `<path d="M56 -150 C84 -170 110 -150 112 -118 C114 -92 98 -76 76 -80 C64 -96 58 -120 56 -150z" fill="#1a1216"/><path d="M60 -150 C80 -160 96 -152 104 -136" stroke="#3a2a22" stroke-width="2" fill="none"/>`}
+   <g stroke="#1c1418" stroke-width="2" fill="none"><path d="M-36 -250 q-16 20 -12 54 M-24 -258 q-22 34 -18 70 M30 -254 q14 24 8 60"/></g>
+   <path d="M-18 -188 L-12 -176 L-6 -188 L0 -174 L6 -188 L12 -176 L18 -188 L14 -170 L-14 -170z" fill="#d8ccb8"/>
+   <circle cx="-18" cy="-226" r="10" fill="url(#${id}e)"/><circle cx="16" cy="-226" r="10" fill="url(#${id}e)"/>
+   <g stroke="${r}" stroke-width="1.5" fill="none" opacity=".8"><path d="M52 -224 C58 -200 50 -182 40 -174"/><path d="M88 -128 C100 -92 104 -40 98 0"/></g>
+  </g>`; break;
+  case 'rider': g = `<g transform="translate(130 300)">
+   <path d="M-110 -150 C-118 -170 -112 -196 -96 -208 C-86 -214 -74 -210 -70 -200 C-56 -170 -40 -150 -10 -146 L70 -146 C96 -146 112 -128 112 -104 C112 -88 104 -76 94 -70 L100 -30 L104 0 L94 0 L88 -32 L80 -66 L56 -70 L54 -30 L58 0 L48 0 L42 -32 L36 -72 L-40 -72 L-46 -34 L-40 0 L-50 0 L-58 -36 L-62 -78 C-74 -86 -82 -100 -84 -118 C-92 -126 -104 -136 -110 -150z" fill="${body}"/>
+   <path d="M-104 -196 L-114 -224 L-94 -206z M-90 -206 L-94 -232 L-80 -210z" fill="${body}"/>
+   <path d="M-84 -200 C-70 -194 -60 -178 -54 -160 C-66 -166 -78 -178 -84 -200z" fill="#2a2024"/>
+   <path d="M112 -110 C128 -100 136 -70 128 -40 C122 -60 116 -78 108 -88z" fill="${limb}"/>
+   <path d="M-6 -150 C-12 -190 -6 -224 14 -240 C32 -254 52 -250 62 -232 C70 -212 66 -180 56 -150z" fill="${limb}"/>
+   <path d="M20 -236 C14 -258 26 -276 42 -276 C58 -276 66 -258 60 -238 C52 -228 30 -226 20 -236z" fill="${body}"/>
+   <path d="M60 -232 C90 -226 112 -196 118 -150 C104 -176 86 -196 62 -206z" fill="#140d10" opacity=".95"/>
+   <path d="M2 -200 L-70 -290 L-64 -292 L8 -206z" fill="#2a2024"/><path d="M-70 -290 L-78 -300 L-62 -296z" fill="#8fa6c8"/>
+   ${boss ? `<path d="M26 -270 L14 -296 L22 -294 L18 -312 L30 -284z M54 -270 L66 -296 L58 -294 L62 -312 L50 -284z" fill="${body}"/><path d="M54 -270 L66 -296 L58 -294 L62 -312" stroke="${r}" stroke-width="1.4" fill="none"/>
+   <g fill="${body}"><path d="M20 -72 L16 -30 L22 0 L14 0 L8 -32 L10 -72z"/><path d="M-20 -72 L-24 -32 L-18 0 L-26 0 L-32 -34 L-28 -72z"/></g>` : ''}
+   <circle cx="34" cy="-252" r="7" fill="url(#${id}e)"/><circle cx="50" cy="-252" r="7" fill="url(#${id}e)"/><circle cx="-92" cy="-190" r="6" fill="url(#${id}e)"/>
+   <g stroke="${r}" stroke-width="1.5" fill="none" opacity=".8"><path d="M70 -146 C96 -146 112 -128 112 -104"/><path d="M62 -232 C70 -212 66 -180 56 -150"/></g>
+   <g stroke="#8fa6c8" stroke-width="1" fill="none" opacity=".35"><path d="M100 -30 q14 10 22 24 M-50 -10 q-16 6 -28 14 M54 -20 q10 8 14 20"/></g>
+  </g>`; break;
+  case 'cat': g = `<g transform="translate(130 300)">
+   <path d="M-112 0 C-118 -30 -112 -70 -96 -100 C-80 -132 -56 -150 -24 -154 C10 -158 40 -150 62 -134 C84 -118 100 -92 104 -60 C108 -30 104 -12 100 0 L80 0 L76 -24 L66 0 L40 0 L36 -30 L-30 -30 L-36 0 L-62 0 L-72 -26 L-80 0z" fill="${body}"/>
+   <path d="M100 -40 C124 -50 132 -84 122 -116 C116 -136 100 -150 86 -150 C100 -136 106 -118 104 -98 C102 -74 96 -58 92 -48z" fill="${limb}"/>
+   <g stroke="#1c1418" stroke-width="2.4" fill="none"><path d="M30 -150 l2 -12 M50 -144 l4 -12 M70 -132 l6 -10 M84 -118 l8 -8"/></g>
+   ${boss ? `<g fill="${body}"><path d="M-6 -152 L4 -176 L10 -150z M14 -152 L28 -174 L30 -146z M34 -146 L52 -164 L50 -138z M54 -138 L72 -150 L68 -128z"/></g>` : ''}
+   <g stroke="${r}" stroke-width="1.5" fill="none" opacity=".8"><path d="M16 -153 C42 -151 70 -136 86 -116 C98 -100 104 -80 104 -60"/></g>
+   <path d="M-102 -100 C-114 -130 -106 -166 -82 -186 C-62 -202 -32 -202 -12 -186 C8 -168 10 -136 0 -114 C-10 -98 -30 -90 -52 -90 C-72 -90 -92 -94 -102 -100z" fill="${body}"/>
+   <path d="M-90 -170 L-100 -228 L-66 -192z M-14 -188 L-4 -244 L-34 -198z" fill="${body}"/><path d="M-88 -178 L-94 -212 L-74 -192z M-16 -194 L-10 -226 L-28 -200z" fill="#3a1418"/>
+   <path d="M-102 -138 C-112 -128 -112 -114 -104 -104 M-2 -138 C8 -128 8 -114 0 -104" stroke="#1c1418" stroke-width="2" fill="none"/>
+   <circle cx="-70" cy="-150" r="15" fill="url(#${id}e)" opacity=".7"/><circle cx="-28" cy="-150" r="15" fill="url(#${id}e)" opacity=".7"/>
+   <path d="M-85 -157 C-76 -161 -62 -155 -55 -147 C-66 -141 -79 -146 -85 -157z" fill="${eye}"/><path d="M-13 -157 C-22 -161 -36 -155 -43 -147 C-32 -141 -19 -146 -13 -157z" fill="${eye}"/>
+   <path d="M-82 -157 C-74 -159 -64 -155 -59 -150" stroke="#ffffff" stroke-width="1.2" fill="none" opacity=".7"/><path d="M-16 -157 C-24 -159 -34 -155 -39 -150" stroke="#ffffff" stroke-width="1.2" fill="none" opacity=".7"/>
+   <ellipse cx="-69" cy="-151" rx="2" ry="7" fill="#000" transform="rotate(-12 -69 -151)"/><ellipse cx="-29" cy="-151" rx="2" ry="7" fill="#000" transform="rotate(12 -29 -151)"/>
+   <path d="M-94 -166 L-52 -153 L-55 -149 L-92 -159z M-4 -166 L-46 -153 L-43 -149 L-6 -159z" fill="${body}"/>
+   <path d="M-54 -134 L-44 -134 L-49 -128z" fill="#3a1418"/><path d="M-49 -128 L-49 -122" stroke="#2a1a1e" stroke-width="1.6"/>
+   <path d="M-66 -122 C-60 -120 -54 -120 -49 -122 C-44 -120 -38 -120 -32 -122 C-34 -108 -42 -100 -49 -100 C-56 -100 -64 -108 -66 -122z" fill="#3a080e"/>
+   <path d="M-63 -121 L-58 -121 L-60 -108z M-40 -121 L-35 -121 L-38 -108z" fill="#ece2d0"/><path d="M-56 -102 L-53 -102 L-54.5 -108z M-45 -102 L-42 -102 L-43.5 -108z" fill="#ece2d0"/>
+   <g stroke="#cfc4b4" stroke-width="1" opacity=".6"><path d="M-66 -126 l-42 -8 M-66 -122 l-44 2 M-64 -118 l-38 10 M-32 -126 l42 -8 M-32 -122 l44 2 M-34 -118 l38 10"/></g>
+   ${boss ? `<path d="M-84 -92 C-60 -80 -30 -80 -10 -92" stroke="#b3182a" stroke-width="5" fill="none"/><g fill="#c9b38f"><circle cx="-66" cy="-84" r="4"/><circle cx="-46" cy="-82" r="4"/><circle cx="-26" cy="-85" r="4"/></g>` : ''}
   </g>`; break;
   case 'wraith': g = `<g transform="translate(130 300)">
    <path d="M-90 -6 C-96 -60 -80 -130 -50 -180 C-40 -220 -30 -250 0 -262 C30 -250 40 -220 50 -180 C80 -130 96 -60 90 -6 L76 -26 L64 4 L50 -30 L34 0 L20 -34 L4 -2 L-10 -36 L-26 0 L-40 -32 L-56 2 L-68 -28 L-80 4z" fill="${body}"/>
@@ -1792,8 +1933,23 @@ const MATS = [ // [r, g, b, glow 0..1]
  [58, 92, 46, 0], [150, 130, 104, 0], [140, 34, 30, .9], [44, 30, 22, 0],   // 20 herb, 21 tent canvas, 22 ember coal, 23 dark wood
  [128, 124, 130, 0], [176, 132, 104, 0], [40, 28, 22, 0], [118, 98, 78, 0],    // 24 smoke, 25 skin, 26 hair, 27 fur
  [96, 22, 32, 0], [86, 60, 42, 0], [58, 68, 88, 0], [54, 72, 50, 0],      // 28 dark red robe, 29 leather apron, 30 blue-grey tunic, 31 green tunic
- [80, 230, 120, .85], [240, 64, 52, .85]                                  // 32 fits (green), 33 blocked (red)
+ [80, 230, 120, .85], [240, 64, 52, .85],                                 // 32 fits (green), 33 blocked (red)
+ [226, 236, 246, 0], [150, 220, 255, .7], [196, 160, 90, 0], [26, 64, 46, 0] // 34 snow, 35 ice glow, 36 straw, 37 evergreen (v3.6.2)
 ];
+// v3.6.3 Yule decorations, as blocks (1x1 or 2x2 tiles)
+function decor(k){
+ const B = [], L = [], S = [], box = (x, y, z, w, d, h, m) => B.push([x, y, z, w, d, h, m]);
+ if (k === 'd_log'){ box(.2, .4, 0, .6, .2, .16, 4); box(.4, .2, 0, .2, .6, .14, 23); box(.36, .36, .14, .28, .28, .1, 22); box(.42, .42, .22, .16, .16, .16, 11); L.push([.5, .5, .5, 2.4]); S.push([.5, .5, .7]); return {boxes:B, lights:L, smoke:S, top:.4}; }
+ if (k === 'd_bough'){ [[.15, .2], [.5, .15], [.3, .55], [.6, .55]].forEach(([x, y], i) => { box(x, y, 0, .3, .3, .12 + (i % 2) * .06, 37); box(x + .08, y + .08, .12 + (i % 2) * .06, .14, .14, .08, 14); }); box(.42, .42, .26, .1, .1, .06, 10); return {boxes:B, lights:L, smoke:S, top:.34}; }
+ if (k === 'd_lantern'){ box(.44, .44, 0, .12, .12, .7, 23); box(.36, .36, .7, .28, .28, .04, 13); box(.39, .39, .74, .22, .22, .2, 35); box(.36, .36, .94, .28, .28, .05, 13); box(.46, .46, .99, .08, .08, .06, 13); L.push([.5, .5, .85, 2.6]); return {boxes:B, lights:L, smoke:S, top:1.05}; }
+ if (k === 'd_wreath'){ box(.46, .46, 0, .08, .08, .55, 23); [[.24, .4], [.4, .24], [.6, .3], [.66, .5], [.5, .66], [.3, .6]].forEach(([x, y]) => box(x, y, .5, .12, .12, .07, 16)); [[.32, .32], [.62, .62]].forEach(([x, y]) => { box(x, y, .57, .05, .05, .1, 16); box(x, y, .67, .05, .05, .04, 11); }); L.push([.5, .5, .75, 1.6]); return {boxes:B, lights:L, smoke:S, top:.75}; }
+ if (k === 'd_goat'){ const st = 36; box(.5, .7, .55, .9, .55, .45, st); [[.55, .75], [1.25, .75], [.55, 1.1], [1.25, 1.1]].forEach(([x, y]) => box(x, y, 0, .12, .12, .58, st)); box(1.3, .78, .9, .32, .4, .32, st); box(1.55, .85, 1.0, .25, .25, .2, st);
+  box(1.3, .76, 1.22, .06, .08, .28, st); box(1.3, 1.1, 1.22, .06, .08, .28, st); box(1.36, .72, 1.42, .04, .2, .04, st); box(1.36, 1.0, 1.42, .04, .2, .04, st); box(.42, .9, .85, .12, .12, .22, st);
+  [.62, .92, 1.22].forEach(x => box(x, .69, .78, .06, .57, .05, 10)); return {boxes:B, lights:L, smoke:S, top:1.5}; }
+ if (k === 'd_tree'){ box(.92, .92, 0, .16, .16, .3, 23); [[.2, .3, .5], [.38, .7, .45], [.55, 1.1, .4], [.72, 1.45, .35]].forEach(([o, z, h]) => box(o, o, z, 2 - 2 * o, 2 - 2 * o, h, 37)); box(.9, .9, 1.8, .2, .2, .3, 37);
+  [[.4, .4, .7], [1.5, .6, .8], [.7, 1.5, 1.1], [1.3, 1.3, 1.2], [.9, .6, 1.5], [1.1, 1.2, 1.6]].forEach(([x, y, z], i) => box(x, y, z, .08, .08, .1, i % 2 ? 16 : 11)); L.push([1, 1, 1.2, 2.2]); return {boxes:B, lights:L, smoke:S, top:2.1}; }
+ box(.3, .3, 0, .4, .4, .3, 36); return {boxes:B, lights:L, smoke:S, top:.3};
+}
 function blocks(id, l){
  const B = [], L = [], S = [];
  const box = (x, y, z, w, d, h, m) => { B.push([x, y, z, w, d, h, m]); };
@@ -2052,6 +2208,31 @@ function raider(shape, frame, mode){
   [-.34, -.25, -.16, .14, .23, .32].forEach(x => box(x, -.11, .32 + fl, .015, .22, .015, 23));                            // wing ribs
   [[-.09, .1], [.05, .1], [-.09, -.15], [.05, -.15]].forEach(([x, y], i) => box(x, y + (i % 2 ? sw : -sw), 0, .05, .05, .15, 23));
   if (hit){ box(-.03, .4, .26, .06, .14, .05, 11); box(-.02, .54, .27, .04, .08, .03, 11); }
+ } else if (shape === 'troll'){ // a Yule Lad: hunched, grey hide, long arms, a stolen sack
+  const hz = hit ? .06 : 0, hide = 17;
+  box(-.09, -.04 + sw, 0, .075, .075, .12, hide); box(.015, -.04 - sw, 0, .075, .075, .12, hide);
+  box(-.12, -.09, .12, .24, .17, .2, hide); box(-.1, -.02, .1, .2, .12, .08, hide);                                         // torso, belly
+  box(-.075, .04, .27, .15, .13, .12, hide); box(-.018, .16, .29, .036, .06, .035, hide); box(-.04, .165, .27, .08, .01, .012, 16);  // head pushed forward, long nose, teeth
+  box(-.085, -.03, .37, .17, .14, .045, 26); [-.07, -.01, .05].forEach(x => box(x, -.04, .32, .03, .03, .07, 26));          // wild hair
+  box(-.05, .165, .34, .025, .01, .02, eye); box(.025, .165, .34, .025, .01, .02, eye);
+  box(-.18, -.01 + hz, .06 + hz, .055, .065, .25, hide); box(.125, -.01, .06, .055, .065, .25, hide);                       // knuckle-dragging arms
+  box(.07, -.16, .2, .11, .09, .13, 21); box(.1, -.13, .33, .05, .04, .03, 21);                                            // sack
+ } else if (shape === 'rider'){ // a rider of the Wild Hunt on a spectral horse
+  const dark = 18, cl = 28;
+  box(-.06, -.2, .18, .12, .38, .13, dark); box(-.045, .16, .26, .09, .1, .15, dark); box(-.04, .24, .34, .08, .14, .065, dark);  // horse body, neck, head
+  box(-.03, .37, .36, .025, .01, .02, eye); box(.01, .37, .36, .025, .01, .02, eye); box(-.03, .22, .41, .02, .03, .05, dark); box(.01, .22, .41, .02, .03, .05, dark);
+  [[-.06, .1], [.03, .1], [-.06, -.17], [.03, -.17]].forEach(([x, y], i) => box(x, y + (i % 2 ? sw : -sw) * 1.4, 0, .035, .04, .18, dark));
+  box(-.015, -.27, .2, .03, .1, .08, 35);                                                                                  // ghost-light tail
+  box(-.07, -.06, .31, .14, .1, .17, cl); box(-.05, -.04, .48, .1, .09, .09, cl); box(-.035, .03, .5, .07, .02, .05, dark); // cloak, hood, dark face
+  box(-.025, .045, .52, .018, .01, .015, eye); box(.008, .045, .52, .018, .01, .015, eye);
+  box(.08, -.1 + (hit ? .1 : 0), .3, .02, .02, .48, 23); box(.075, -.1 + (hit ? .1 : 0), .78, .03, .03, .06, 35);            // spear with a cold tip
+ } else if (shape === 'cat'){ // the Yule Cat's brood: big black cats with lantern eyes
+  const blk = 18, hy = hit ? .05 : 0;
+  box(-.08, -.18, .08, .16, .34, .13, blk); box(-.075, -.17, .2, .15, .28, .03, blk);                                      // body, arched back
+  [[-.075, .1], [.035, .1], [-.075, -.16], [.035, -.16]].forEach(([x, y], i) => box(x, y + (i % 2 ? sw : -sw), 0, .04, .045, .1, blk));
+  box(-.07, .14 + hy, .13, .14, .12, .11, blk); box(-.065, .17 + hy, .24, .035, .03, .05, blk); box(.03, .17 + hy, .24, .035, .03, .05, blk);  // head, ears
+  box(-.05, .26 + hy, .18, .03, .01, .022, eye); box(.02, .26 + hy, .18, .03, .01, .022, eye); box(-.03, .265 + hy, .14, .06, .01, .01, 16);  // eyes, fangs
+  box(-.015, -.26, .14, .03, .05, .16, blk); box(-.015, -.24, .28, .03, .06, .03, blk);                                     // tail up, curled tip
  } else { // draugr: a walking corpse in rags, rusted blade, ribs through the tunic
   box(-.07, -.03 + sw, 0, .055, .06, .15, rag); box(.015, -.03 - sw, 0, .055, .06, .15, rag);
   box(-.085, -.055, .14, .17, .11, .17, rag); [-.1, -.04, .02].forEach((x, i) => box(x + .02, -.058, .11 - (i % 2) * .03, .05, .02, .05, rag));  // hanging rags
@@ -2076,7 +2257,7 @@ function rubble(fw, fh){
 // where a worker stands at each building (local tiles) and which job they do there
 const WORK = {hall:[2, 3.35, 'elder'], forge:[2.1, 1.75, 'smith'], mine:[1.1, 2.6, 'miner'], altar:[1.5, 1.05, 'priest'], mead:[1.0, 2.75, 'brewer'],
  infirmary:[1.3, 2.7, 'healer'], lookout:[1.5, 2.65, 'scout'], barracks:[1.95, 2.75, 'trainer']};
-return {ICON, sceneSVG, heroArt, foeArt, raven, seer, band, building, villageMap, SLOTS, item, MATS, blocks, wallBlocks, figure, WORK, rubble};
+return {ICON, decor, sceneSVG, heroArt, foeArt, raven, seer, band, building, villageMap, SLOTS, item, MATS, blocks, wallBlocks, figure, WORK, rubble};
 })();
 
 // ===== RAVENMARROW UI =====
@@ -2084,6 +2265,10 @@ const VERSION = document.querySelector('meta[name="build"]').content; // e.g. "1
 const BUILD_DATE = document.querySelector('meta[name="build-date"]').content;
 // Newest first. Every update adds an entry; it shows once after the update lands.
 const CHANGELOG = [
+ {v:'3.6.3', d:'Dec 8 2026', notes:['The Yule Trader has come to the Long Night. Spend your Embers on Yule gear for your warriors (made for the realm you are in) and decorations for your village: a Yule log fire, a straw Yule goat, a sacred evergreen and more.', 'Decorations go straight into your village. Move them with Edit layout. They are for looks only and never change a raid.', 'Everything you buy is yours to keep. The Long Night itself ends when the year does.']},
+ {v:'3.6.2', d:'Dec 8 2026', notes:['The Wild Hunt rides. From the Long Night, call it down on your village whenever you like: riders, trolls and the Yule Cat\'s brood come for your layout. Watch it, or let it play out and read the report.', 'The Hunt takes no coffers and does not move your Night Raid clock. The more of the village holds, the more Yule Embers it pays.', 'Snow has fallen on the village. Turn it off in Settings if you like.']},
+ {v:'3.6.1', d:'Dec 8 2026', notes:['The Yule Cat has a proper face now: slit eyes, a scowl, and fangs.']},
+ {v:'3.6', d:'Dec 8 2026', notes:['Yule has come to Ravenmarrow, and with it the Long Night. Find it at the top of the Saga.', 'Twelve hunts in three legs: the Yule Lads and their mother Grýla, the riders of the Wild Hunt and their Lord, and at the end of the dark, the Yule Cat.', 'Hunts pay Yule Embers. Hold on to them.', 'The Long Night ends when the year does.']},
  {v:'3.5', d:'Nov 19 2026', notes:['Arena raids are fought on real villages now. Pick a friend and your squad and Skirmish band march on the village they laid out, against their squad, Garrison, walls and towers. Watch it or let it play out. Tear down half the village or the Hall to win.', 'When a friend raids you, it shows up as a red battle report you can watch, fought on your village as it stood. Friend raids never cost you anything.', 'Practice spar now attacks your own village, so you can test your layout.', 'Saving a layout shares it with your warband. Anyone who has not laid one out yet defends a starter village.']},
  {v:'3.4.1', d:'Nov 19 2026', notes:['Village taps are easier: tapping a building\'s round badge or name now opens it, including the + over an empty plot, and every building\'s tap area reaches a little past its edges.', 'A finger that wobbles a little while tapping is still a tap, and the map no longer creeps under it.']},
  {v:'3.4', d:'Nov 19 2026', notes:['In Edit layout, tap a building to see what it does where it stands: which towers reach it, how many extra steps the wall costs raiders, and what an Archer Tower covers. It updates live as you drag.', 'Picking a building draws every Archer Tower\'s reach on the ground, so you can see the gaps in your defense.', 'Zoom in closer, and everyone has more to see up close: faces, beards, helmets, cloaks for your warriors, quivers, shields, and nastier dead with ribs, rusted blades, fangs and horns.']},
@@ -2192,9 +2377,10 @@ function freshSave(){
   prod:{ironAt:Date.now(), runeAt:Date.now()}, army:{skirmish:{type:'spear', n:0}, garrison:{type:'spear', n:0}}, night:{next:0, wins:0, losses:0}, reports:[],
   wb:{day:'', used:0, best:0, total:0, wk:'', wkPts:0, wkBest:0, wkTries:0, claimed:''}, arena:{day:'', used:0, rating:1000, wins:0, losses:0}, profile:{name:'', group:''},
   cleared:RM.REALMS.map(() => 0), raid:{best:0, runs:0, clears:0}, idleAt:Date.now(),
-  set:{sfx:true, music:false, auto:false, speed:1}, tut:{done:false, stage:0}, seenVer:VERSION,
+  set:{sfx:true, music:false, auto:false, speed:1, snow:true}, tut:{done:false, stage:0}, seenVer:VERSION,
   stats:{wins:0, losses:0, bosses:0, created:Date.now(), flawless:0, collects:0, ultKills:0},
-  bossKills:RM.REALMS.map(() => 0), ach:{}, daily:{last:'', total:0}, relics:{}, equip:{}};
+  bossKills:RM.REALMS.map(() => 0), ach:{}, daily:{last:'', total:0}, relics:{}, equip:{},
+  yule:{embers:0, won:0, hunts:0, raids:0, bought:{}, decor:{}}};
 }
 // Forward migration: older saves gain any new fields, realms, buildings and settings automatically.
 function migrate(s){
@@ -2204,14 +2390,14 @@ function migrate(s){
  const hadHall = s.vil.hall !== undefined;
  for (const k in f.vil) if (s.vil[k] === undefined) s.vil[k] = 0;
  if (!hadHall) s.vil.hall = Math.max(1, ...['forge','altar','barracks','mead'].map(k => s.vil[k] || 0)); // older saves: Hall matches what they built
- for (const k of ['prod','army','night','wb','arena','profile','gear','kit']) for (const kk in f[k]) if (!s[k] || typeof s[k] !== 'object') s[k] = f[k]; else if (s[k][kk] === undefined) s[k][kk] = f[k][kk];
+ for (const k of ['prod','army','night','wb','arena','profile','gear','kit','yule']) for (const kk in f[k]) if (!s[k] || typeof s[k] !== 'object') s[k] = f[k]; else if (s[k][kk] === undefined) s[k][kk] = f[k][kk];
  if (!Array.isArray(s.gear.items)) s.gear.items = [];
  { // gear arrives clean: known slots and kinds, numbers in range, effects only from known keys, nothing worn twice or by nobody
   const seen = new Set(), clampI = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+v || 0)));
   s.gear.items = s.gear.items.filter(it => it && typeof it.id === 'string' && !seen.has(it.id) && seen.add(it.id) && RM.GEAR_KINDS[it.slot] && it.fx && typeof it.fx === 'object').slice(0, 80).map(it => {
    const fx = {}; for (const k in it.fx){ const v = +it.fx[k]; if ((k === 'atk' || k === 'hp' || k === 'def' || RM.GEAR_FX[k]) && isFinite(v) && v > 0) fx[k] = Math.min(RM.FX_CAP[k] || 1, v); }
    const kind = RM.GEAR_KINDS[it.slot].some(k => k.k === it.kind) ? it.kind : RM.GEAR_KINDS[it.slot][0].k;
-   return {id:it.id, slot:it.slot, kind, tier:clampI(it.tier, 1, 6), r:clampI(it.r, 0, 4), plus:clampI(it.plus, 0, RM.MAX_PLUS), fx, main:RM.GEAR_FX[it.main] ? it.main : undefined, aff:Array.isArray(it.aff) ? it.aff.filter(k => RM.GEAR_FX[k]) : undefined};
+   return {id:it.id, slot:it.slot, kind, tier:clampI(it.tier, 1, 6), r:clampI(it.r, 0, 4), plus:clampI(it.plus, 0, RM.MAX_PLUS), fx, main:RM.GEAR_FX[it.main] ? it.main : undefined, aff:Array.isArray(it.aff) ? it.aff.filter(k => RM.GEAR_FX[k]) : undefined, yule:RM.YULE_GEAR.some(g => g.id === it.yule) ? it.yule : undefined};
   }).filter(it => Object.keys(it.fx).length);
   const ids = new Set(s.gear.items.map(i => i.id)), used = new Set(), eq = {};
   for (const w in (s.gear.eq || {})){ if (!RM.WARRIORS.some(x => x.id === w) || !s.owned[w]) continue; eq[w] = {}; for (const sl of ['weapon', 'armor', 'charm']){ const iid = s.gear.eq[w] && s.gear.eq[w][sl], it = s.gear.items.find(i => i.id === iid); if (it && it.slot === sl && !used.has(iid)){ eq[w][sl] = iid; used.add(iid); } } }
@@ -2233,6 +2419,9 @@ function migrate(s){
  for (const w in s.equip){ const rid = s.equip[w]; if (!s.relics[rid] || !s.owned[w] || held[rid]) delete s.equip[w]; else held[rid] = 1; }
  s.squad = s.squad.filter(id => s.owned[id]).slice(0, 3);
  if (!s.squad.length) s.squad = Object.keys(s.owned).slice(0, 3);
+ s.yule.embers = Math.max(0, Math.min(1e6, Math.round(+s.yule.embers || 0))); s.yule.won = Math.max(0, Math.min(12, Math.round(+s.yule.won || 0)));
+ for (const k of ['bought', 'decor']) if (!s.yule[k] || typeof s.yule[k] !== 'object' || Array.isArray(s.yule[k])) s.yule[k] = {};
+ { const d = {}; RM.DECOR.forEach(x => { if (s.yule.decor[x.id]) d[x.id] = 1; }); s.yule.decor = d; }
  // future: if (s.v < 2) { ...; s.v = 2; }
  s.v = SAVE_V;
  return s;
@@ -2569,8 +2758,10 @@ const Help = (() => {
   ['#bookBtn', () => ({t:'Saga Journal', b:['Your Deeds (achievements that pay bone runes), stats and records.']})],
   ['#gearBtn', () => ({t:'Settings', b:['Sound, speed, effects, your warband, backups, and installing the game.']})],
   ['.tab', el => ({t:TABS[el.dataset.tab][0], b:[TABS[el.dataset.tab][1]]})],
+  ['.yulecard', () => ({t:'The Long Night', b:['A Yule event that ends when the year does. Twelve hunts in three legs, each ending in a boss, out to the Yule Cat.', 'Hunts grow with the realm you are fighting in. Every win pays Yule Embers; first wins pay the most.']})],
+  ['.ember', () => ({t:'Yule Embers', b:['Earned in the Long Night. Every hunt you win pays some; the first win of each hunt pays the most.']})],
   ['.bless', () => ({t:'Daily Blessing', b:['Your first win each day pays extra silver, iron and runes. Missing a day costs nothing.']})],
-  ['.node', el => { const r = +el.dataset.r, s = +el.dataset.s, R = RM.REALMS[r]; const boss = el.classList.contains('boss'); return {t:boss ? R.boss.n : R.name + ', fight ' + (s + 1), b:[boss ? 'The realm\'s boss. Beat it to open the next realm and win a relic.' : 'A fight in ' + R.name + '. Win it to move along the path.', el.classList.contains('lock') ? '<b>Locked.</b> Clear the fight before it first.' : el.classList.contains('done') ? 'Cleared. Replay it any time for more loot.' : 'Tap it to see the enemies and fight.']}; }],
+  ['.node[data-r]', el => { const r = +el.dataset.r, s = +el.dataset.s, R = RM.REALMS[r]; const boss = el.classList.contains('boss'); return {t:boss ? R.boss.n : R.name + ', fight ' + (s + 1), b:[boss ? 'The realm\'s boss. Beat it to open the next realm and win a relic.' : 'A fight in ' + R.name + '. Win it to move along the path.', el.classList.contains('lock') ? '<b>Locked.</b> Clear the fight before it first.' : el.classList.contains('done') ? 'Cleared. Replay it any time for more loot.' : 'Tap it to see the enemies and fight.']}; }],
   ['.wcard', el => { const w = wdef(el.dataset.id), own = S.owned[w.id]; return {t:w.name + ', ' + w.title, b:[w.role ? '<b>' + w.role + '.</b> ' + (w.lore || '') : (w.lore || ''), own ? 'Level ' + own + '. Tap to see skills, level up, or give a relic.' : 'Not recruited yet. Costs ' + w.cost + ' bone runes.']}; }],
   ['#vmap .bld', el => bldCard(el.dataset.b)],
   ['#bhud', () => ({t:'Raid replay', b:['The raid plays out exactly as it happened. <b>1x 2x 4x</b> change the speed, <b>Skip</b> jumps to the end.', 'Drag the map to look around; the camera stops following the fight once you do.']})],
@@ -2784,6 +2975,7 @@ const ATMO = (() => {
   roots:{ember:46, emberCol:'#ff8a3a', ash:10, glow:'#ff6a2a'},
   drowned:{rain:110, bolt:[6, 14], boltCol:'#d8f4ff'},
   village:{ember:22, emberCol:'#ffb347', fly:10, flyCol:'#f0d070'},
+  yule:{snow:120, bolt:[22, 40], boltCol:'#a8e8ff'},
  };
  const rnd = (a, b) => a + Math.random() * (b - a);
  function flashOK(){ const t = performance.now(); if (W.low || t - W.lastFlash < 450) return false; W.lastFlash = t; return true; }
@@ -2885,7 +3077,8 @@ const ATMO = (() => {
   noteFlash(){ W.lastFlash = performance.now(); },
  };
 })();
-function setBG(r, village, calm){ $('#bg').innerHTML = ART.sceneSVG(RM.REALMS[r], {village, full:Whisper.fullMoon()}); ATMO.set(calm ? '' : village ? 'village' : RM.REALMS[r].id); }
+function realmOf(u){ return u && u.yule ? RM.YULE : RM.REALMS[(u && u.realm) || 0] || RM.REALMS[0]; }
+function setBG(r, village, calm){ const R = r === 'yule' ? RM.YULE : RM.REALMS[r]; $('#bg').innerHTML = ART.sceneSVG(R, {village, full:Whisper.fullMoon()}); ATMO.set(calm ? '' : village ? 'village' : R.id); }
 function costHTML(c){ return Object.keys(c).filter(k => c[k]).map(k => `<span data-cur="${k}" class="cost ${S[k] < c[k] ? 'short' : ''}">${ART.ICON[k]}${fmt(c[k])}</span>`).join(' '); }
 function afford(c){ return Object.keys(c).every(k => S[k] >= c[k]); }
 function pay(c){ Object.keys(c).forEach(k => S[k] -= c[k]); }
@@ -2906,11 +3099,12 @@ function go(tab){
  TAB = tab; $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
  setBG(tab === 'village' ? 0 : frontier(), tab === 'village', tab !== 'village'); // menus cover the sky, so no weather there
  ({saga:renderSaga, warriors:renderWarriors, village:renderVillage, raid:renderWar})[tab]();
- renderTop(); $('#panel').scrollTop = 0; Coach.emit('tab:' + tab); if (tab !== 'village' && vBattle){ const d = vBattle.done, must = vBattle.mustShow; vBattle = null; const h = $('#bhud'); if (h) h.remove(); if (window.VIL) VIL.battle(null); if (must && d) d(); }  // a raid that counted still shows its result if (tab !== 'village' && vEdit){ vEdit = null; if (window.VIL) VIL.edit(null); }
+ renderTop(); $('#panel').scrollTop = 0; Coach.emit('tab:' + tab); if (tab !== 'village' && vBattle){ const d = vBattle.done, must = vBattle.mustShow; vBattle = null; const h = $('#bhud'); if (h) h.remove(); if (window.VIL) VIL.battle(null); if (must && d) d(); }  // a raid that counted still shows its result
+ if (tab !== 'village' && vEdit){ vEdit = null; if (window.VIL) VIL.edit(null); }  // 3.6.3: this line had slipped inside the comment above, so leaving mid-edit kept edit mode
 }
 function renderSaga(){
  const blessed = S.daily.last === today();
- let h = `<h2>The Saga</h2><p class="sub">Clear each realm. Every realm ends in a boss.</p>
+ let h = `<h2>The Saga</h2><p class="sub">Clear each realm. Every realm ends in a boss.</p>${yuleOpen() ? yuleCard() : ''}
   <div class="box bless ${blessed ? 'done' : ''}"><div class="row" style="flex-wrap:nowrap;gap:10px"><div class="brune" style="width:38px;height:38px;font-size:20px">&#5835;</div><div style="flex:1"><div class="bname">Daily Blessing</div><div class="bdesc" style="margin:0">${blessed ? 'Claimed today. It returns at midnight.' : 'Your first win today pays ' + blessingPreview() + ' extra.'}</div></div></div></div>`;
  RM.REALMS.forEach((R, r) => {
   const open = realmOpen(r), c = S.cleared[r];
@@ -2928,6 +3122,7 @@ function renderSaga(){
  });
  h += `<div class="box locked" style="text-align:center"><div class="rname" style="font-family:cinzeldec">VI. More realms are being carved</div><div class="rsub" style="margin:4px 0 0">The saga grows with each update.</div></div>`;
  $('#panel').innerHTML = h;
+ const yc = $('#yuleCard'); if (yc) yc.onclick = () => { sfx('tap'); yuleScreen(); };
  $$('#panel .node').forEach(n => n.onclick = () => { const r = +n.dataset.r, s = +n.dataset.s; if (s > S.cleared[r]){ toast('Clear the fight before it first.'); return; } sfx('tap'); prepare(r, s); });
 }
 function toRoman(n){ return ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n] || n; }
@@ -3018,6 +3213,7 @@ function upgradeReveal(id, before){
 }
 // ---------- VILLAGE 2.0 (v1.5) ----------
 const BNAME = {hall:'HALL', mead:'MEAD HALL', mine:'MINE', lookout:'LOOKOUT', forge:'FORGE', altar:'ALTAR', barracks:'BARRACKS', camp:'WAR CAMP', infirmary:'INFIRMARY', tower:'TOWER', pits:'PITS'};
+RM.DECOR.forEach(d => { BNAME[d.id] = d.n.toUpperCase(); });  // v3.6.3 decorations
 function hoursSince(t){ return Math.max(0, Math.min(RM.IDLE_CAP_H, (Date.now() - t) / 3600000)); }
 function idleAll(){ return {silver:Math.floor(hoursSince(S.idleAt) * RM.idleRate(S.vil.mead)), iron:Math.floor(hoursSince(S.prod.ironAt) * RM.mineRate(S.vil.mine)), runes:Math.floor(hoursSince(S.prod.runeAt) * RM.runeRate(S.vil.lookout))}; }
 function collectAll(){
@@ -3033,7 +3229,7 @@ function bldCard(id){ const b = RM.BUILDINGS.find(x => x.id === id); if (!b) ret
 // S.layout {v:1, items:[{k, x, y}]}: every building has one spot, plus wall pieces. Built from the starter template the first time.
 function ensureLayout(s){
  const ok = s.layout && s.layout.v === 1 && Array.isArray(s.layout.items);
- const known = new Set(RM.BUILDINGS.map(b => b.id));
+ const known = new Set(RM.BUILDINGS.map(b => b.id).concat(RM.DECOR.filter(d => s.yule && s.yule.decor && s.yule.decor[d.id]).map(d => d.id)));
  let L = ok ? {v:1, items:s.layout.items.filter(i => i && known.has(i.k) && Number.isInteger(i.x) && Number.isInteger(i.y))} : null;
  if (!L){ s.layout = BASE.starterLayout(RM.BDEFS, RM.STARTER, RM.unlocked('wall', s.vil.hall)); return; }
  // drop anything that overlaps or sits off the grid, then make sure every building has a spot
@@ -3052,7 +3248,7 @@ function villagePaths(L){
  for (let i = 0; i < gr.g.length; i++) if (gr.g[i] >= 0) busy.add((i % gr.w) + ',' + Math.floor(i / gr.w));
  if (!hall) return {path, busy};
  const goal = [hall.x + 2, hall.y + 4], walk = (x, y) => gr.at(x, y) === -1;
- const doors = L.items.filter(i => i.k !== 'wall' && i.k !== 'hall').map(i => { const f = BASE.fpOf(RM.BDEFS, i.k); return [i.x + Math.floor(f[0] / 2), i.y + f[1]]; });
+ const doors = L.items.filter(i => i.k !== 'wall' && i.k !== 'hall' && !isDecor(i.k)).map(i => { const f = BASE.fpOf(RM.BDEFS, i.k); return [i.x + Math.floor(f[0] / 2), i.y + f[1]]; });
  const gate = RM.STARTER.gate; doors.push([gate[0][0], gate[0][1]]);
  doors.forEach(d => (BASE.path(gr, d, goal, walk) || []).forEach(([x, y]) => path.add(x + ',' + y)));
  gate.forEach(([gx, gy]) => { for (let y = gy; y < BASE.H; y++) path.add(gx + ',' + y); });
@@ -3063,6 +3259,7 @@ function villageScene(){
  L.items.forEach((it, idx) => {
   const f = BASE.fpOf(RM.BDEFS, it.k), lv = VL[it.k] || 0;
   const ruin = vBattle && vBattle.dead.has(idx);
+  if (isDecor(it.k)){ const d = ART.decor(it.k); parts.push({id:it.k, key:idx, x:it.x, y:it.y, fw:f[0], fh:f[1], boxes:d.boxes, lights:d.lights, smoke:d.smoke, top:d.top, tap:true}); return; }
   const bl = ruin ? (it.k === 'wall' ? {boxes:[[.35, .35, 0, .3, .3, .1, 23]], lights:[], smoke:[], top:.2} : ART.rubble(f[0], f[1])) : it.k === 'wall' ? ART.wallBlocks(lv, BASE.wallShape(vBattle ? {items:L.items.filter((w, j) => !vBattle.dead.has(j))} : L, it.x, it.y)) : ART.blocks(it.k, lv);
   const p = {id:it.k, key:idx, x:it.x, y:it.y, fw:f[0], fh:f[1], boxes:bl.boxes, lights:bl.lights, smoke:bl.smoke, top:bl.top, tap:true};
   if (it.k !== 'wall' && !vBattle){ const up = canUpgrade(it.k);
@@ -3073,7 +3270,21 @@ function villageScene(){
  if (Whisper.claws()){ const ws = parts.filter(p => p.id === 'wall'); [.2, .5, .8].forEach(f => { const w = ws[Math.floor(f * ws.length)]; if (w && S.vil.wall) w.boxes = w.boxes.concat([[.32, .9, .18, .05, .05, .42, 22], [.46, .9, .14, .05, .05, .48, 22], [.6, .9, .2, .05, .05, .4, 22]]); }); }
  if (vilRaise){ const p = parts.find(x => x.id === vilRaise); if (p) p.anim = true; vilRaise = null; }
  const g = villagePaths(L);
+ if (snowOn() && !vEdit) addSnow(parts, g);
  return {w:BASE.W, h:BASE.H, ring:RM.STARTER.ring, path:g.path, busy:g.busy, parts, actors:vEdit || vBattle ? [] : villageActors(L)};
+}
+// v3.6.2 Yule snow: a white crust on the top face of the upper blocks of each building, and drifts on open ground.
+// Cosmetic parts only (no key, no tap), so picking, edit and raids never see them.
+function snowOn(){ return yuleOpen() && S.set.snow !== false; }
+function addSnow(parts, g){
+ parts.forEach(p => { if (!p.boxes || !p.boxes.length) return; const top = p.top || 1;
+  const caps = p.boxes.filter(b => b[6] !== 11 && b[6] !== 9 && b[2] + b[5] >= top * .55 && b[3] > .08 && b[4] > .08).map(b => [b[0], b[1], b[2] + b[5], b[3], b[4], .035, 34]);
+  if (caps.length) p.boxes = p.boxes.concat(caps.slice(0, 40)); });
+ const rnd = BASE.rng(7), drifts = [], ring = RM.STARTER.ring;
+ for (let i = 0; i < 160 && drifts.length < 80; i++){ const x = Math.floor(rnd() * BASE.W), y = Math.floor(rnd() * BASE.H), k = x + ',' + y;
+  if (g.busy.has(k) || g.path.has(k)) continue; const inRing = x >= ring[0] && x < ring[2] && y >= ring[1] && y < ring[3];
+  const w = .5 + rnd() * .5, d = .4 + rnd() * .6; drifts.push([x + rnd() * (1 - w), y + rnd() * (1 - d), 0, w, d, inRing ? .025 : .04, 34]); }
+ if (drifts.length) parts.push({id:'snow', x:0, y:0, fw:1, fh:1, boxes:drifts, lights:[], smoke:[], top:.05, tap:false});
 }
 let vilRaise = null;
 // ---------- v3.2 EDIT MODE: lay out your own village ----------
@@ -3082,7 +3293,8 @@ let vEdit = null;
 function layoutMaxFor(vil){ const h = vil.hall || 1, m = {wall:RM.unlocked('wall', h)};
  m.tower = (vil.tower || 0) > 0 ? RM.unlocked('tower', h) : 1; m.pits = (vil.pits || 0) > 0 ? RM.unlocked('pits', h) : 1;
  RM.BUILDINGS.forEach(b => { if (m[b.id] == null) m[b.id] = 1; }); return m; }
-function layoutMax(){ return layoutMaxFor(S.vil); }
+function layoutMax(){ const m = layoutMaxFor(S.vil); RM.DECOR.forEach(d => { m[d.id] = S.yule.decor[d.id] ? 1 : 0; }); return m; }
+function isDecor(k){ return typeof k === 'string' && k.slice(0, 2) === 'd_'; }
 function layoutNeed(){ return RM.BUILDINGS.filter(b => b.id !== 'wall').map(b => b.id); }
 function editCounts(){ const c = {}; vEdit.L.items.forEach(i => c[i.k] = (c[i.k] || 0) + 1); return c; }
 function freeSpot(k){ const f = BASE.fpOf(RM.BDEFS, k), cx = 14 - Math.floor(f[0] / 2), cy = 14 - Math.floor(f[1] / 2);
@@ -3124,6 +3336,7 @@ function walkCost(items, idx, walls){
  for (let y = r.y - 1; y <= r.y + r.h; y++) for (let x = r.x - 1; x <= r.x + r.w; x++){ if (x < 0 || y < 0 || x >= W || y >= H) continue; if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) continue; best = Math.min(best, cost[y * W + x]); }
  return best; }
 function placeFacts(key, x, y){
+ { const it0 = vEdit.L.items[key]; if (it0 && isDecor(it0.k)){ const d = RM.DECOR.find(z => z.id === it0.k); return {head:d ? d.n : 'Decoration', f:[['', 'A Yule decoration. Raiders walk straight past it, so it never changes a fight.']]}; } }
  const items = vEdit.L.items.map((it, i) => i === key ? {k:it.k, x, y} : it), it = items[key], k = it.k, lv = S.vil[k] || 0, f = [];
  const name = k === 'wall' ? 'Palisade piece' : (RM.BUILDINGS.find(b => b.id === k) || {}).name || k;
  const head = name + (lv ? ', level ' + lv : ', not built yet');
@@ -3160,18 +3373,28 @@ function editStart(){
 function editMode(m){ vEdit.mode = m; vEdit.sel = null; if (window.VIL) VIL.edit(m, editHandlers); editBar(); }  // erasing walls shifts item keys, so a pick never outlives a mode change
 function editAdd(k){ const c = freeSpot(k); if (!c){ toast('No room. Move something first.'); return; } vEdit.L.items.push(c); sfx('tap'); const key = vEdit.L.items.length - 1; vEdit.sel = {key, x:c.x, y:c.y, ok:true}; if (window.VIL) VIL.select(key); editRefresh(); }
 function editDone(){
- const v = BASE.validLayout(vEdit.L, RM.BDEFS, layoutMax(), layoutNeed(), 'hall');
+ const v = editCheck(vEdit.L);
  if (!v.ok){ const why = {sealed:'Raiders need a way in. Leave a gap in the wall.', overlap:'Two things overlap. Move one of them.', bounds:'Something is off the edge.', count:'Too many ' + (BNAME[v.k] || v.k) + ' pieces.', missing:(BNAME[v.k] || v.k) + ' is missing.'}[v.why];
   toast(why, 3600); editHandlers.reject(); return; }
  S.layout = vEdit.L; vEdit = null; save(); sfx('up'); toast('Layout saved.'); if (netOn()) netPublish(); if (window.VIL) VIL.edit(null); renderVillage();
 }
+// decorations are plain ground to raiders, so the gap check runs without them; they still may not overlap or repeat
+function editCheck(L){
+ const v = BASE.validLayout({v:1, items:L.items.filter(i => !isDecor(i.k))}, RM.BDEFS, layoutMax(), layoutNeed(), 'hall'); if (!v.ok) return v;
+ const max = layoutMax(), c = {};
+ for (let i = 0; i < L.items.length; i++){ const it = L.items[i]; if (!isDecor(it.k)) continue; c[it.k] = (c[it.k] || 0) + 1;
+  if (c[it.k] > (max[it.k] || 0)) return {ok:false, why:'count', k:it.k}; const f = BASE.fpOf(RM.BDEFS, it.k);
+  if (it.x < 0 || it.y < 0 || it.x + f[0] > BASE.W || it.y + f[1] > BASE.H) return {ok:false, why:'bounds', k:it.k};
+  if (!BASE.fits(L, it, RM.BDEFS, i)) return {ok:false, why:'overlap', k:it.k}; }
+ return {ok:true}; }
 function editCancel(){ vEdit = null; if (window.VIL) VIL.edit(null); renderVillage(); }
 function editBar(){
  const el = $('#vedit'); if (!el) return;
  if (vBattle){ el.innerHTML = ''; return; }
  if (!vEdit){ el.innerHTML = `<button class="btn small ghost" id="vEditBtn">Edit layout</button>${(S.reports || []).length ? ' <button class="btn small ghost" id="vRepBtn">Battle reports</button>' : ''}`; const rb = $('#vRepBtn'); if (rb) rb.onclick = () => { sfx('tap'); reportsSheet(); }; $('#vEditBtn').onclick = () => { sfx('tap'); editStart(); }; return; }
  const c = editCounts(), max = layoutMax(), m = vEdit.mode;
- const extras = ['tower', 'pits'].filter(k => (c[k] || 0) < max[k]).map(k => `<button class="vtray" data-add="${k}">+ ${BNAME[k]} <small>${max[k] - (c[k] || 0)} left</small></button>`).join('');
+ const extras = ['tower', 'pits'].filter(k => (c[k] || 0) < max[k]).map(k => `<button class="vtray" data-add="${k}">+ ${BNAME[k]} <small>${max[k] - (c[k] || 0)} left</small></button>`).join('')
+  + RM.DECOR.filter(d => max[d.id] && !c[d.id]).map(d => `<button class="vtray yule" data-add="${d.id}">+ ${d.n}</button>`).join('');
  el.innerHTML = `<div class="row vsave" style="gap:8px;justify-content:center"><button class="btn small ghost" id="vCancel">Cancel</button><button class="btn small blood" id="vDone">Done</button></div><div class="vmodes"><button data-m="move" class="${m === 'move' ? 'on' : ''}">Move</button><button data-m="paint" class="${m === 'paint' ? 'on' : ''}">Draw walls</button><button data-m="erase" class="${m === 'erase' ? 'on' : ''}">Erase walls</button></div>
   <div class="vinfo" id="vinfo" aria-live="polite"></div><div class="vcount">Wall pieces <b>${c.wall || 0}</b> / ${max.wall}</div>${extras ? `<div class="vtrays">${extras}</div>` : ''}`;
  $$('#vedit .vmodes button').forEach(b => b.onclick = () => { sfx('tap'); editMode(b.dataset.m); });
@@ -3232,7 +3455,7 @@ function mountVillage(badges){
  const m = $('#vmap'); if (!m) return;
  const go = () => {
   if (!$('#vmap') || $('#vmap') !== m) return;
-  const ok = window.VIL && VIL.mount(m, {mats:ART.MATS, reduce:reduceMotion(), figure:(k, f, md, t) => ART.figure(k, f, md, t), canAnimate:() => !$('#veil.on') && !$('#vision.on'), onTap:id => { if (Help.isOn()) return; sfx('tap'); buildingSheet(id); }});
+  const ok = window.VIL && VIL.mount(m, {mats:ART.MATS, reduce:reduceMotion(), figure:(k, f, md, t) => ART.figure(k, f, md, t), canAnimate:() => !$('#veil.on') && !$('#vision.on'), onTap:id => { if (Help.isOn()) return; sfx('tap'); if (isDecor(id)){ const d = RM.DECOR.find(x => x.id === id); toast(d ? d.n + '. ' + d.d : 'A decoration.'); return; } buildingSheet(id); }});
   if (!ok) return svgVillage(badges);
   m.classList.add('iso'); VIL.edit(vEdit ? vEdit.mode : null, editHandlers); VIL.update(villageScene());
  };
@@ -3353,6 +3576,178 @@ function settleBand(which, unit){
  return lost ? `<p class="lockmsg">${RM.TROOPS.find(x => x.id === a.type).n}: ${lost} fell${saved ? ', ' + saved + ' saved by the Infirmary' : ''}. ${a.n} left.</p>` : '';
 }
 
+// ---------- v3.6 YULE: the Long Night event ----------
+// Open on her phone until local midnight Dec 31 2026. UI only: nothing in the raid sim reads the date.
+const YULE_END = new Date(2027, 0, 1).getTime();
+function yuleNow(){ return Date.now(); }
+function yuleOpen(){ return yuleNow() < YULE_END; }
+const EMBER_ICON = '<svg class="ico" viewBox="0 0 20 20" width="18" height="18"><defs><radialGradient id="embg" cx=".5" cy=".6"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9fe8ff"/><stop offset="1" stop-color="#1a4a6a"/></radialGradient></defs><path d="M10 1.5 C13 6 16 8 16 12 A6 6 0 0 1 4 12 C4 9 6 7.5 7 5 C8 7 9 7.5 9.5 7.5 C9.5 5.5 9.2 3.5 10 1.5z" fill="url(#embg)"/></svg>';
+function emberHTML(n){ return `<span class="ember">${EMBER_ICON}${fmt(n)}</span>`; }
+function yuleIdx(leg, s){ return leg * RM.STAGES + s; }
+function yuleStrength(){ return frontier(); } // hunts track the realm she is fighting in now
+function yuleCard(){
+ const won = S.yule.won, total = RM.YULE.legs.length * RM.STAGES, done = won >= total;
+ const nextLeg = Math.min(RM.YULE.legs.length - 1, Math.floor(won / RM.STAGES));
+ return `<button class="box yulecard" id="yuleCard" aria-label="Open the Long Night"><div class="ysnow" aria-hidden="true"></div>
+  <div class="row" style="flex-wrap:nowrap;gap:12px;position:relative"><div class="yart">${ART.foeArt('cat', RM.YULE.eye, true, RM.YULE.moon)}</div>
+  <div style="flex:1;text-align:left"><div class="ytag">Yule event</div><div class="rname">The Long Night</div>
+  <div class="rsub" style="margin:2px 0 6px">${done ? 'The Yule Cat is slain. Hunt again for Embers.' : won ? 'Next: ' + RM.YULE.legs[nextLeg].name + ', hunt ' + toRoman(won % RM.STAGES + 1) : 'The Wild Hunt is riding. Twelve hunts to the Yule Cat.'}</div>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><span class="ymeter"><i style="width:${Math.round(won / total * 100)}%"></i></span><small>${won} / ${total}</small>${emberHTML(S.yule.embers)}</div></div></div></button>`;
+}
+function yuleScreen(){
+ if (!yuleOpen()){ toast('The Long Night is over.'); renderSaga(); return; }
+ const won = S.yule.won;
+ let h = `<button class="btn small close" id="xs">Close</button><div class="yscreen"><div class="ytag">Yule event</div><h3 style="margin:2px 0 4px">${RM.YULE.name}</h3>
+  <p class="lockmsg" style="margin:0 0 8px">${RM.YULE.sub} Hunts grow with the realm you are fighting in. Ends when the year does.</p>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px"><b>Yule Embers</b><span class="row" style="gap:10px">${emberHTML(S.yule.embers)}<button class="btn small" id="traderBtn">Yule Trader</button></span></div>${huntBox()}`;
+ RM.YULE.legs.forEach((L, leg) => {
+  const open = won >= yuleIdx(leg, 0), c = Math.max(0, Math.min(RM.STAGES, won - yuleIdx(leg, 0)));
+  h += `<div class="box realm yleg ${open ? '' : 'locked'}"><div class="rname">${toRoman(leg + 1)}. ${L.name}</div><div class="rsub">${open ? L.sub : 'Slay ' + RM.YULE.legs[leg - 1].boss.n.replace(/^The /, 'the ') + ' to go on.'}</div>`;
+  if (open){
+   h += '<div class="path">';
+   for (let s = 0; s < RM.STAGES; s++){
+    const boss = s === RM.STAGES - 1, done = s < c, next = s === c, lock = s > c;
+    h += `${s ? '<div class="link"></div>' : ''}<button class="node ${boss ? 'boss' : ''} ${done ? 'done' : ''} ${next ? 'next' : ''} ${lock ? 'lock' : ''}" data-leg="${leg}" data-s="${s}" aria-label="${boss ? L.boss.n : 'Hunt ' + (s + 1)}"><span>${boss ? '&#5835;' : done ? '&#5833;' : toRoman(s + 1)}</span></button>`;
+   }
+   h += '</div>';
+  }
+  h += '</div>';
+ });
+ h += '</div>';
+ sheet(h, 'ysheet');
+ $('#xs').onclick = closeSheet;
+ $('#traderBtn').onclick = () => { sfx('tap'); yuleTrader(); };
+ const hw = $('#huntW'); if (hw) hw.onclick = () => { closeSheet(); startHunt(true); };
+ const hq = $('#huntQ'); if (hq) hq.onclick = () => { closeSheet(); startHunt(false); };
+ $$('.ysheet .node').forEach(n => n.onclick = () => { const leg = +n.dataset.leg, st = +n.dataset.s; if (yuleIdx(leg, st) > S.yule.won){ toast('Win the hunt before it first.'); return; } sfx('tap'); yulePrepare(leg, st); });
+}
+function yulePrepare(leg, st){
+ if (!yuleOpen()){ toast('The Long Night is over.'); closeSheet(); toHub('saga'); return; }
+ const L = RM.YULE.legs[leg], boss = st === RM.STAGES - 1, r = yuleStrength();
+ const foes = RM.yuleEncounter(leg, st, r), first = yuleIdx(leg, st) >= S.yule.won, E = RM.yuleEmbers(leg, st, first), Lt = RM.loot(r, st);
+ const sq = S.squad.map(id => `<div class="slot filled">${ART.heroArt(wdef(id).look)}<div class="nm">${wdef(id).name}</div><div class="lv">LV ${S.owned[id]}</div></div>`).join('') + '<div class="slot"></div>'.repeat(3 - S.squad.length);
+ sheet(`<button class="btn small close" id="xs">Back</button><h3>${boss ? L.boss.n : L.name + ', hunt ' + toRoman(st + 1)}</h3>
+  <p style="margin:0 0 10px">${boss ? L.boss.t + '. Every third turn it uses <b>' + L.boss.sig + '</b>: ' + L.boss.sigDesc + '. Below half life it becomes enraged.' : 'Facing: ' + foes.map(f => f.name).join(', ') + '.'}</p>
+  <div class="squad">${sq}</div>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="lockmsg">Reward: ${emberHTML(E)} ${costHTML({silver:Lt.silver, iron:Lt.iron})}</span><button class="btn small" id="chg">Change squad</button></div>
+  <button class="btn blood wide" id="fightBtn">Hunt</button>`, 'ysheet');
+ $('#xs').onclick = () => yuleScreen();
+ $('#chg').onclick = () => { closeSheet(); go('warriors'); };
+ $('#fightBtn').onclick = () => { closeSheet(); startYule(leg, st, foes); };
+}
+function startYule(leg, st, foes){ if (!yuleOpen()){ toast('The Long Night is over.'); closeSheet(); toHub('saga'); return; } CTX = {type:'yule', r:yuleStrength(), leg, s:st}; runFight(heroesFor(), foes || RM.yuleEncounter(leg, st, CTX.r)); }
+function afterYule(res){
+ const bandMsg = settleBand(CTX.bandKey, CTX.band), leg = CTX.leg, st = CTX.s, L = RM.YULE.legs[leg], idx = yuleIdx(leg, st);
+ if (res === 'win'){
+  const first = idx >= S.yule.won, E = RM.yuleEmbers(leg, st, first), Lt = RM.loot(CTX.r, st), boss = st === RM.STAGES - 1;
+  S.yule.embers += E; S.yule.hunts++; S.silver += Lt.silver; S.iron += Lt.iron; S.stats.wins++;
+  if (first) S.yule.won = idx + 1;
+  if (boss){ if (!HERODOWN) S.stats.flawless++; if (BOSSULT) S.stats.ultKills++; }
+  save(); sfx('win');
+  const total = RM.YULE.legs.length * RM.STAGES, nx = idx + 1 < total ? {leg:Math.floor((idx + 1) / RM.STAGES), s:(idx + 1) % RM.STAGES} : null;
+  const line = boss && first ? (leg + 1 < RM.YULE.legs.length ? RM.YULE.legs[leg + 1].name + ' is open.' : 'The Yule Cat is dead. The sun will come back.') : '';
+  sheet(`<div class="result"><div class="lockmsg">${boss ? L.boss.n + ' is slain' : 'The snow goes quiet'}</div><div class="big">Victory</div>${line ? `<p>${line}</p>` : ''}
+   <div class="loot"><div>${EMBER_ICON}+${fmt(E)}</div>${lootHTML({silver:Lt.silver, iron:Lt.iron})}</div>${bandMsg}
+   <div class="row" style="justify-content:center"><button class="btn" id="rBack">The Long Night</button><button class="btn" id="rAgain">Again</button>${nx ? '<button class="btn blood" id="rNext">Next</button>' : ''}</div></div>`);
+  $('#veil')._lock = true;
+  $('#rBack').onclick = () => { closeSheet(); toHub('saga'); yuleScreen(); };
+  $('#rAgain').onclick = () => { closeSheet(); startYule(leg, st); };
+  const n = $('#rNext'); if (n) n.onclick = () => { closeSheet(); yulePrepare(nx.leg, nx.s); };
+  checkDeeds();
+ } else if (res === 'lose'){
+  S.stats.losses++; save(); sfx('lose');
+  sheet(`<div class="result"><div class="lockmsg">The snow covers them</div><div class="big" style="color:#a99">Fallen</div><p>Nothing is lost. Level up your warriors or try a hunt you have already won for Embers.</p>${bandMsg}
+   <div class="row" style="justify-content:center"><button class="btn" id="rBack">The Long Night</button><button class="btn blood" id="rAgain">Retry</button></div></div>`);
+  $('#veil')._lock = true;
+  $('#rBack').onclick = () => { closeSheet(); toHub('saga'); yuleScreen(); };
+  $('#rAgain').onclick = () => { closeSheet(); startYule(leg, st); };
+ } else { toHub('saga'); yuleScreen(); }
+}
+// ---------- v3.6.2 THE WILD HUNT RIDES: an event raid on her village, called whenever she likes ----------
+// Same sim as Night Raids (raidRecipe + BASE.simRaid), Yule raiders only. Never touches coffers or the night clock.
+const HUNT_K = [2.0, 0.9, 0.6, 1.5, 0.92];  // per Hall level, huntsweep.js: about 65 to 80% held with the starter layout
+function huntLocked(){ return S.cleared[0] < RM.STAGES; }
+function huntHorde(){
+ const r = nightRealm(), hall = Math.max(1, Math.min(5, S.vil.hall || 1)), list = [];
+ RM.YULE.legs.forEach(L => { const f = RM.makeFoe(r, 2, L.foes[0], false, (0.85 + 0.08 * hall) * HORDE_K[hall - 1] * HUNT_K[hall - 1]); f.yule = true; list.push(f); });
+ return RM.sprinkleElites(list, Math.max(1, r), 0.3);
+}
+function huntRecipe(){
+ const heroes = S.squad.map(id => RM.makeHero(id, S.owned[id], S.vil, S.equip[id], gfx(id)));
+ return RM.raidRecipe({vil:Object.assign({}, S.vil), layout:S.layout, heroes, band:bandFor('garrison'), foes:huntHorde(), seed:(Date.now() ^ Math.floor(Math.random() * 4294967295)) >>> 0, pack:nightPack()});
+}
+function huntEmbers(out){ const held = Math.max(0, Math.min(1, 1 - out.pct / 100)); return Math.round(20 + 40 * held) + (out.win ? 20 : 0); }
+function settleHunt(R, out){
+ const now = Date.now(), bandMsg = '';  // the Hunt costs nothing: the Garrison fights but nobody is lost
+ const E = huntEmbers(out); S.yule.embers += E; S.yule.raids++;
+ const rep = {at:now, kind:'hunt', by:'The Wild Hunt', recipe:R, result:out, loot:null, lost:null, band:bandMsg, embers:E};
+ let hunts = 0; S.reports = [rep].concat(S.reports || []).filter(r => r.kind !== 'hunt' || ++hunts <= 3).slice(0, 10);  // hunts never push out friend or night raids
+ save(); checkDeeds();
+ return rep;
+}
+function startHunt(watch){
+ if (!yuleOpen()){ toast('The Long Night is over.'); toHub('saga'); return; }
+ if (huntLocked()) return;
+ const R = huntRecipe(), out = BASE.simRaid(R).result, rep = settleHunt(R, out);
+ if (watch) playReplay(rep, () => huntResult(rep, false)); else huntResult(rep, true);
+}
+function huntResult(rep, offerWatch){
+ const o = rep.result, win = o.win;
+ sfx(win ? 'win' : 'lose');
+ sheet(`<div class="result"><div class="lockmsg">${win ? 'The Hunt rides on' : 'The Hunt rode through'}</div><div class="big" ${win ? '' : 'style="color:#a99"'}>${win ? 'Village Held' : 'Trampled'}</div>
+  <p>${win ? 'The riders broke on your walls and went back into the storm.' : 'They tore down ' + o.pct + '% of the village. The Hunt takes nothing but pride: your coffers and troops are safe.'}</p>
+  <div class="defgrid"><div><small>DAMAGE</small><b>${o.pct}%</b></div><div><small>RIDERS SLAIN</small><b>${o.kills} / ${o.raiders}</b></div></div>
+  ${o.best ? `<p class="lockmsg">Best defender: <b style="color:#f0c060">${bestLine(o.best)}</b></p>` : ''}
+  <div class="loot"><div>${EMBER_ICON}+${fmt(rep.embers)}</div></div>
+  ${rep.band ? `<p class="lockmsg">${rep.band}</p>` : ''}
+  <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${offerWatch ? '<button class="btn" id="rWatch">Watch the raid</button>' : ''}<button class="btn" id="rVil">Village</button><button class="btn blood" id="rDone">The Long Night</button></div></div>`);
+ $('#veil')._lock = true;
+ const w = $('#rWatch'); if (w) w.onclick = () => { closeSheet(); playReplay(rep, () => huntResult(rep, false)); };
+ $('#rVil').onclick = () => { closeSheet(); toHub('village'); };
+ $('#rDone').onclick = () => { closeSheet(); toHub('saga'); yuleScreen(); };
+}
+function huntBox(){
+ if (huntLocked()) return `<div class="box yhunt locked"><div class="rname">The Wild Hunt rides</div><div class="rsub">Once the Barrow-King falls, the Hunt can ride on your village.</div></div>`;
+ return `<div class="box yhunt"><div class="row" style="flex-wrap:nowrap;gap:10px"><div class="yart">${ART.foeArt('rider', RM.YULE.eye, false, RM.YULE.moon)}</div><div style="flex:1"><div class="rname">The Wild Hunt rides</div>
+  <div class="rsub" style="margin:2px 0 8px">Call it down on your village whenever you like. Riders, trolls and cats come for your layout. It takes no coffers and no troops; the more of the village holds, the more Embers it pays.</div></div></div>
+  <div class="row" style="gap:8px"><button class="btn blood" style="flex:1" id="huntW">Watch it</button><button class="btn" style="flex:1" id="huntQ">Let it play out</button></div></div>`;
+}
+// ---------- v3.6.3 THE YULE TRADER ----------
+const SLOT_LABEL = {weapon:'Weapon', armor:'Armor', charm:'Charm'};
+function yuleTier(){ return Math.min(6, frontier() + 1); }
+function ownsYule(id){ return S.gear.items.some(it => it.yule === id); }
+function placeDecor(id){ // drops a bought decoration on the nearest free ground to the middle of the village
+ const f = BASE.fpOf(RM.BDEFS, id), cx = 14 - Math.floor(f[0] / 2), cy = 14 - Math.floor(f[1] / 2), path = villagePaths(S.layout).path;
+ const onPath = c => { for (let y = c.y; y < c.y + f[1]; y++) for (let x = c.x; x < c.x + f[0]; x++) if (path.has(x + ',' + y)) return true; return false; };
+ for (let r = 0; r < 28; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++){ if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+  const c = {k:id, x:cx + dx, y:cy + dy}; if (c.x >= 0 && c.y >= 0 && c.x + f[0] <= BASE.W && c.y + f[1] <= BASE.H && BASE.fits(S.layout, c, RM.BDEFS) && !onPath(c)){ S.layout.items.push(c); return true; } }
+ return false;
+}
+function yuleTrader(){
+ if (!yuleOpen()){ toast('The Long Night is over.'); closeSheet(); return; }
+ const t = yuleTier(), E = S.yule.embers;
+ const fxLine = it => { const f = RM.itemFx(it), parts = []; if (f.atk) parts.push('+' + Math.round(f.atk * 100) + '% attack'); if (f.hp) parts.push('+' + Math.round(f.hp * 100) + '% life'); for (const k in f) if (RM.GEAR_FX[k]) parts.push(RM.GEAR_FX[k].d(f[k])); return parts.join(', '); };
+ const gearRows = RM.YULE_GEAR.map(g => { const own = ownsYule(g.id), sample = RM.makeYuleItem(g, t);
+  return `<div class="trow"><div class="trico">${ART.item(sample.slot, sample.kind, rarCol(sample))}</div><div class="tbody"><b>${g.n}</b><small class="tkind">${SLOT_LABEL[g.slot]} · Epic · tier ${t}</small><p>${g.d}</p><p class="tfx">${fxLine(sample)}</p></div>
+   <button class="btn small ${own ? 'ghost' : E >= g.price ? 'blood' : ''}" data-buy="${g.id}" ${own ? 'disabled' : ''}>${own ? 'Owned' : emberHTML(g.price)}</button></div>`; }).join('');
+ const decRows = RM.DECOR.map(d => { const own = !!S.yule.decor[d.id];
+  return `<div class="trow"><div class="tbody"><b>${d.n}</b><small class="tkind">Decoration · ${d.fp[0]}x${d.fp[1]}</small><p>${d.d}</p></div>
+   <button class="btn small ${own ? 'ghost' : E >= d.price ? 'blood' : ''}" data-dec="${d.id}" ${own ? 'disabled' : ''}>${own ? 'Owned' : emberHTML(d.price)}</button></div>`; }).join('');
+ sheet(`<button class="btn small close" id="xs">Back</button><div class="ytag">Yule event</div><h3 style="margin:2px 0 4px">The Yule Trader</h3>
+  <p class="lockmsg" style="margin:0 0 8px">She trades in Embers and asks no questions. Gear is made for the realm you are in now. Everything you buy is yours to keep after the Long Night.</p>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><b>Your Embers</b>${emberHTML(E)}</div>
+  <div class="tsec">For your warriors</div>${gearRows}<div class="tsec">For your village</div>${decRows}`, 'ysheet tsheet');
+ $('#xs').onclick = () => yuleScreen();
+ $$('[data-buy]').forEach(b => b.onclick = () => { const g = RM.YULE_GEAR.find(x => x.id === b.dataset.buy); if (!g || ownsYule(g.id)) return;
+  if (S.gear.items.length >= ARMORY_CAP){ toast('Your Armory is full. Sell something in Warriors first.'); return; }
+  if (S.yule.embers < g.price){ toast('Not enough Embers yet. Hunts and the Wild Hunt pay more.'); return; }
+  const it = addItem(RM.makeYuleItem(g, yuleTier())); if (!it) return;
+  S.yule.embers -= g.price; S.yule.bought[g.id] = (S.yule.bought[g.id] || 0) + 1; save(); sfx('ult'); toast(g.n + ' is in your Armory. Equip it from Warriors.', 3600); yuleTrader(); });
+ $$('[data-dec]').forEach(b => b.onclick = () => { const d = RM.DECOR.find(x => x.id === b.dataset.dec); if (!d || S.yule.decor[d.id]) return;
+  if (S.yule.embers < d.price){ toast('Not enough Embers yet. Hunts and the Wild Hunt pay more.'); return; }
+  S.yule.embers -= d.price; S.yule.decor[d.id] = 1; S.yule.bought[d.id] = 1; const placed = placeDecor(d.id); save(); sfx('up');
+  toast(placed ? d.n + ' is in your village. Move it with Edit layout.' : d.n + ' is yours. Make room and place it from Edit layout.', 3800); yuleTrader(); });
+}
 // ---------- NIGHT RAIDS ----------
 const NIGHT_MS = 8 * 3600000;
 function nightState(){
@@ -3440,12 +3835,12 @@ function nightResult(rep, offerWatch){
 function reportsSheet(){
  const R = S.reports || [];
  const rows = R.map((rp, i) => { const o = rp.result, old = rp.recipe.simVer !== BASE.SIM_VER, d = new Date(rp.at), mine = rp.kind === 'attack' || rp.kind === 'spar', good = mine ? !o.win : o.win;
-  const head = mine ? (good ? 'Victory' : 'Repelled') : (good ? 'Held' : 'Overrun') + (rp.kind === 'arena' ? ' · friend raid' : '');
+  const head = mine ? (good ? 'Victory' : 'Repelled') : (good ? 'Held' : 'Overrun') + (rp.kind === 'arena' ? ' · friend raid' : rp.kind === 'hunt' ? ' · Wild Hunt' : '');
   return `<div class="repcard ${good ? 'won' : 'lost'} ${rp.kind === 'arena' ? 'arena' : ''}"><div class="row" style="justify-content:space-between"><b>${head}</b><small>${d.toLocaleDateString(undefined, {month:'short', day:'numeric'})} ${d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'})}</small></div>
-   <div class="lockmsg">${escH(rp.by)} · ${o.raiders} ${rp.kind === 'arena' ? 'attackers' : 'raiders'} · ${o.pct}% damage${rp.lost ? ' · lost ' + costHTML(rp.lost) : ''}</div>
+   <div class="lockmsg">${escH(rp.by)} · ${o.raiders} ${rp.kind === 'arena' ? 'attackers' : rp.kind === 'hunt' ? 'riders' : 'raiders'} · ${o.pct}% damage${rp.lost ? ' · lost ' + costHTML(rp.lost) : ''}${rp.embers ? ' · ' + emberHTML(rp.embers) : ''}</div>
    ${o.best && !mine ? `<div class="lockmsg">Best: ${bestLine(o.best)}</div>` : ''}
    ${old ? '<div class="lockmsg"><i>This raid was fought under older rules.</i></div>' : `<button class="btn small" data-watch="${i}">Watch</button>`}</div>`; }).join('');
- sheet(`<button class="btn small close" id="xs">Close</button><h3>Battle reports</h3><p class="lockmsg">Your last ${R.length} raid${R.length === 1 ? '' : 's'}: night raids, friends raiding you (red), and your own Arena raids. Watch one to see how a layout held.</p>${rows || '<p class="lockmsg">No raids yet.</p>'}`);
+ sheet(`<button class="btn small close" id="xs">Close</button><h3>Battle reports</h3><p class="lockmsg">Your last ${R.length} raid${R.length === 1 ? '' : 's'}: night raids, Wild Hunts, friends raiding you (red), and your own Arena raids. Watch one to see how a layout held.</p>${rows || '<p class="lockmsg">No raids yet.</p>'}`);
  $('#xs').onclick = closeSheet;
  $$('[data-watch]').forEach(b => b.onclick = () => { const rp = R[+b.dataset.watch]; closeSheet(); playReplay(rp, () => { toHub('village'); reportsSheet(); }); });
 }
@@ -3464,7 +3859,7 @@ function playReplay(rep, done, mustShow){
   VIL.battle({frames:rec.frames, tick:BASE.TICK, units, items, speed:vBattle.speed || 1,
    onTick:i => { const f = rec.frames[i]; let changed = false; R.items.forEach((it, j) => { if (it.hp > 0 && f.b[j] <= 0 && !vBattle.dead.has(it.key)){ vBattle.dead.add(it.key); changed = true; } });
     if (changed){ VIL.update(villageScene()); sfx('hit'); }
-    const left = f.u.filter(u => u[0] < 100 && u[6]).length, el = $('#bhudInfo'); if (el) el.textContent = Math.floor(i / 10) + 's · ' + left + (rep.kind === 'night' || !rep.kind ? ' of the dead left' : ' raiders left'); },
+    const left = f.u.filter(u => u[0] < 100 && u[6]).length, el = $('#bhudInfo'); if (el) el.textContent = Math.floor(i / 10) + 's · ' + left + (rep.kind === 'night' || !rep.kind ? ' of the dead left' : rep.kind === 'hunt' ? ' riders left' : ' raiders left'); },
    onEnd:() => endReplay()});
  });
 }
@@ -3472,7 +3867,7 @@ function endReplay(){ if (!vBattle) return; const d = vBattle.done; vBattle = nu
 function battleHud(rep){
  const m = $('#vmap'); if (!m || $('#bhud')) return;
  const h = document.createElement('div'); h.id = 'bhud'; const k = rep && rep.kind;
- const title = k === 'arena' ? escH(rep.by) : k === 'attack' ? 'Raid on ' + escH(rep.foe) : k === 'spar' ? 'Practice spar' : 'Night Raid';
+ const title = k === 'arena' ? escH(rep.by) : k === 'attack' ? 'Raid on ' + escH(rep.foe) : k === 'spar' ? 'Practice spar' : k === 'hunt' ? 'The Wild Hunt' : 'Night Raid';
  h.innerHTML = `<div class="bh-top"><b>${title}</b><span id="bhudInfo">0s</span></div><div class="bh-bot"><div class="bh-speed">${[1, 2, 4].map(x => `<button data-sp="${x}" class="${x === 1 ? 'on' : ''}">${x}x</button>`).join('')}</div><button class="bh-skip" id="bhSkip">Skip</button></div>`;
  m.appendChild(h);
  $$('#bhud [data-sp]').forEach(b => b.onclick = () => { $$('#bhud [data-sp]').forEach(x => x.classList.toggle('on', x === b)); vBattle.speed = +b.dataset.sp; VIL.battleSpeed(+b.dataset.sp); sfx('tap'); });
@@ -3566,7 +3961,7 @@ function netFeed(text, target, rec){ if (!netOn() || NET.state !== 'on') return;
 // buildings' numbers (those come back from the layout, the levels and kb/kh through raidItem), capped at 6 KB.
 const LK = {hall:'h', mead:'m', mine:'n', lookout:'l', forge:'f', altar:'a', barracks:'b', camp:'c', infirmary:'i', wall:'w', tower:'t', pits:'p'}, LK_R = {};
 Object.keys(LK).forEach(k => LK_R[LK[k]] = k);
-function packLayout(L){ return (L && Array.isArray(L.items) ? L.items : []).map(i => LK[i.k] + i.x + '.' + i.y).join(','); }
+function packLayout(L){ return (L && Array.isArray(L.items) ? L.items : []).filter(i => LK[i.k]).map(i => LK[i.k] + i.x + '.' + i.y).join(','); }  // v3.6.3: decorations stay on her phone
 function unpackLayout(s){
  if (typeof s !== 'string' || !s || s.length > 3000) return null;
  return s.split(',').slice(0, 240).map(t => { const m = /^([a-z])(\d{1,2})\.(\d{1,2})$/.exec(t); return m && Object.prototype.hasOwnProperty.call(LK_R, m[1]) ? {k:LK_R[m[1]], x:+m[2], y:+m[3]} : null; }).filter(Boolean); }
@@ -3838,9 +4233,9 @@ async function runFight(heroes, foes, bopts){
  heroes.forEach(h => { h.oldBones = h.passive === 'grimwald'; });
  B = new RM.Battle(heroes, foes, Object.assign({noTricks:!S.tut.done}, bopts || {})); FLEE = false; TGT = null; PICK = null; BOSSULT = false; LASTKIND = '';
  if (!(CTX && CTX.type === 'raid' && CTX.wave > 0)) HERODOWN = false; // raids remember a fall across waves
- setBG(CTX.r); showScreen('battle');
- const R = RM.REALMS[CTX.r], bossF = foes.find(f => f.boss);
- const T = {raid:['Raid: Wave ' + ((CTX.wave || 0) + 1) + ' of 5', R.name], night:['Night Raid', 'Hold the village'], boss:['Warband Boss', (bossF ? bossF.name : '') + ' · ' + B.roundLimit + ' rounds'], arena:['Arena', 'Against ' + (CTX.foeName || 'a rival')]}[CTX.type];
+ setBG(CTX.type === 'yule' ? 'yule' : CTX.r); showScreen('battle');
+ const R = CTX.type === 'yule' ? RM.YULE : RM.REALMS[CTX.r], bossF = foes.find(f => f.boss);
+ const T = {yule:bossF || CTX.type !== 'yule' ? null : [RM.YULE.legs[CTX.leg].name, 'Hunt ' + toRoman(CTX.s + 1) + ' of ' + RM.STAGES], raid:['Raid: Wave ' + ((CTX.wave || 0) + 1) + ' of 5', R.name], night:['Night Raid', 'Hold the village'], boss:['Warband Boss', (bossF ? bossF.name : '') + ' · ' + B.roundLimit + ' rounds'], arena:['Arena', 'Against ' + (CTX.foeName || 'a rival')]}[CTX.type];
  $('#bn').textContent = T ? T[0] : bossF ? bossF.name : R.name;
  $('#bs').textContent = T ? T[1] : bossF ? bossF.title : 'Fight ' + toRoman(CTX.s + 1) + ' of ' + RM.STAGES;
  renderBattle(); syncToggles(); $('#vchips').innerHTML = (CTX.type === 'night' || CTX.type === 'arena') ? fortChips(B.fort) : villageChips(); $$('#vchips .vchip').forEach(c => c.onclick = () => toast(c.dataset.tip, 3000)); log(CTX.type === 'raid' ? 'The raid presses on.' : bossF ? 'The ground splits.' : 'Shapes move in the fog.');
@@ -3884,14 +4279,14 @@ async function runFight(heroes, foes, bopts){
  }
  if (my !== BID) return;
  setActive(null); showSkills(null);
- if (FLEE){ S.stats.fled = (S.stats.fled || 0) + 1; Whisper.fightEnd(); const lostB = CTX && CTX.type === 'saga' && CTX.band ? CTX.band.n - RM.survivors(CTX.band) : 0; toast('You fall back into the fog.' + (lostB > 0 ? ' ' + lostB + ' troops were lost.' : '')); afterFight('flee'); return; }
+ if (FLEE){ S.stats.fled = (S.stats.fled || 0) + 1; Whisper.fightEnd(); const lostB = CTX && (CTX.type === 'saga' || CTX.type === 'yule') && CTX.band ? CTX.band.n - RM.survivors(CTX.band) : 0; toast('You fall back into the fog.' + (lostB > 0 ? ' ' + lostB + ' troops were lost.' : '')); afterFight('flee'); return; }
  await wait(400);
  if (my !== BID) return;
  afterFight(B.result());
 }
 function log(t){ $('#blog').textContent = t; }
 function renderBattle(){
- $('#foes').innerHTML = B.foes.map(f => { const R = RM.REALMS[f.realm || 0];
+ $('#foes').innerHTML = B.foes.map(f => { const R = realmOf(f);
   const art = f.troop ? ART.band(f.band, 'fart') : f.shape ? ART.foeArt(f.shape, R.eye, f.boss, R.moon) : ART.heroArt(f.look).replace('class="art"', 'class="fart"');
   return `<div class="foe ${f.boss ? 'boss' : ''} ${f.affix ? 'elite' : ''} ${f.shape ? '' : 'rival'}" data-uid="${f.uid}" style="--rim:${f.affix ? '#f0c060aa' : f.shape ? R.moon + '66' : '#e0334a88'}">${art}<div class="hp"><i style="width:100%"></i></div><div class="fname">${f.name}</div></div>`; }).join('');
  $('#party').innerHTML = B.heroes.map(h => `<button class="card ${h.troop ? 'band' : ''}" data-uid="${h.uid}">${h.troop ? ART.band(h.band) : ART.heroArt(h.look)}<div class="buffs"></div><div class="nm">${h.troop ? RM.TROOPS.find(t => t.id === h.band).n.split(' ')[0] : h.name}</div><div class="bars"><div class="bar life"><i></i></div>${h.troop ? '<div class="bandct">x' + h.n + '</div>' : '<div class="bar rage"><i></i></div>'}</div></button>`).join('');
@@ -4050,7 +4445,7 @@ async function playEvents(ev){
     else if (e.kind !== 'ult'){ log(u.name + (u.look && !u.troop ? ' uses ' + e.name + '.' : ' attacks.')); await pace(jit(u.side === 'hero' ? 360 : 460)); }
     const isH = u.side === 'hero';
     const style = u.troop ? ({spear:'thrust', bow:'shoot', berserk:'cleave'}[u.band] || 'thrust') : u.look && !u.shape ? (HSTYLE[u.look] || 'thrust') : (FSTYLE[u.shape] || 'claw');
-    CUR = {src:e.u, style, v:Math.floor(R01() * 3), col:e.kind === 'ult' ? '#f0c060' : u.troop ? '#c9b38f' : u.look && !u.shape ? (HCOL[u.look] || '#f1e6d2') : (e.kind === 'sig' || e.kind === 'trick' ? '#c040ff' : RM.REALMS[u.realm || 0].eye), side:u.side};
+    CUR = {src:e.u, style, v:Math.floor(R01() * 3), col:e.kind === 'ult' ? '#f0c060' : u.troop ? '#c9b38f' : u.look && !u.shape ? (HCOL[u.look] || '#f1e6d2') : (e.kind === 'sig' || e.kind === 'trick' ? '#c040ff' : realmOf(u).eye), side:u.side};
     if (el){ el.classList.remove('windup'); await release(el, style, CUR.v, isH); }
     await pace(jit(90)); break; }
    case 'dmg': {
@@ -4096,6 +4491,7 @@ function afterFight(res){
  Whisper.fightEnd();
  const R = RM.REALMS[CTX.r];
  if (CTX.type === 'night') return afterNight(res);
+ if (CTX.type === 'yule') return afterYule(res);
  if (CTX.type === 'boss') return afterBoss(res);
  if (CTX.type === 'arena') return afterArena(res);
  const bandMsg = CTX.type === 'saga' ? settleBand(CTX.bandKey, CTX.band) : '';
@@ -4476,7 +4872,8 @@ function settingsSheet(){
   <div class="stat"><span>MUSIC</span><button class="btn small" id="tMus">${S.set.music ? 'On' : 'Off'}</button></div>
   <div class="stat"><span>INTRO</span><button class="btn small" id="tIntro">Watch the intro</button></div>
   <div class="stat"><span>LET HER IN</span><button class="btn small" id="tWh">${S.set.whisper !== false ? 'On' : 'Off'}</button></div>
-  <div class="stat"><span>WEATHER &amp; MAGIC</span><button class="btn small" id="tFx">${S.set.fx !== false ? 'On' : 'Off'}</button></div>
+  <div class="stat"><span>WEATHER &amp; MAGIC</span><button class="btn small" id="tFx">${S.set.fx !== false ? 'On' : 'Off'}</button></div>${yuleOpen() ? `
+  <div class="stat"><span>VILLAGE SNOW</span><button class="btn small" id="tSnow">${S.set.snow !== false ? 'On' : 'Off'}</button></div>` : ''}
   <div class="row" style="margin:14px 0 6px"><button class="btn" id="howBtn">How to play</button><button class="btn" id="tutBtn">Replay guide</button></div>
   <div class="row" style="margin:6px 0"><button class="btn" id="newBtn">What's new</button><button class="btn" id="updBtn">${UPD.ready ? 'Update now' : 'Check for updates'}</button></div>
   ${inst ? '<div class="row" style="margin:6px 0"><button class="btn blood" id="instBtn">Install on this phone</button></div>' : ''}
@@ -4493,6 +4890,7 @@ function settingsSheet(){
  $('#tIntro').onclick = () => { closeSheet(); showScreen('title'); Intro.play(); };
  $('#tWh').onclick = () => { S.set.whisper = S.set.whisper === false; save(); sfx('tap'); settingsSheet(); };
  $('#tFx').onclick = () => { S.set.fx = S.set.fx === false; save(); ATMO.toggle(S.set.fx); sfx('tap'); settingsSheet(); };
+ const tSn = $('#tSnow'); if (tSn) tSn.onclick = () => { S.set.snow = S.set.snow === false; save(); sfx('tap'); if (window.VIL && TAB === 'village') VIL.update(villageScene()); settingsSheet(); };
  $('#tMus').onclick = () => { S.set.music = !S.set.music; save(); S.set.music ? musicOn() : musicOff(); settingsSheet(); };
  $('#howBtn').onclick = () => howSheet(0);
  $('#tutBtn').onclick = () => Coach.replay();
