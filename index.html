@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Ravenmarrow v3.6.3 · Dec 8 2026 -->
+<!-- Ravenmarrow v3.6.4 · Dec 29 2026 -->
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="build" content="3.6.3">
-<meta name="build-date" content="Dec 8 2026">
+<meta name="build" content="3.6.4">
+<meta name="build-date" content="Dec 29 2026">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#050304">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1052,7 +1052,7 @@ const REALMS = [
 ];
 const STAGES = 4; // 3 fights + boss
 
-// ---------- v3.6 YULE: the Long Night event (open until Jan 1 2027, see yuleOpen() in ui.js) ----------
+// ---------- v3.6 YULE: the Long Night event (open until Feb 1 2027, see yuleOpen() in ui.js) ----------
 // Three legs of four fights, each ending in a boss, the same shape as a realm. Strength follows the realm she is in.
 const YULE = {id:'yule', name:'The Long Night', sub:'Yule. The sun is gone and the Hunt is riding.', sky:['#02040a','#0a1626','#05080e'], moon:'#cfe8ff', eye:'#7fe0ff',
  legs:[
@@ -2265,10 +2265,11 @@ const VERSION = document.querySelector('meta[name="build"]').content; // e.g. "1
 const BUILD_DATE = document.querySelector('meta[name="build-date"]').content;
 // Newest first. Every update adds an entry; it shows once after the update lands.
 const CHANGELOG = [
- {v:'3.6.3', d:'Dec 8 2026', notes:['The Yule Trader has come to the Long Night. Spend your Embers on Yule gear for your warriors (made for the realm you are in) and decorations for your village: a Yule log fire, a straw Yule goat, a sacred evergreen and more.', 'Decorations go straight into your village. Move them with Edit layout. They are for looks only and never change a raid.', 'Everything you buy is yours to keep. The Long Night itself ends when the year does.']},
+ {v:'3.6.4', d:'Dec 29 2026', notes:['The Long Night lasts longer: the Yule event now runs through the end of January.', 'Find it at the top of the Saga: twelve hunts, the Wild Hunt on your village, and the Yule Trader.']},
+ {v:'3.6.3', d:'Dec 8 2026', notes:['The Yule Trader has come to the Long Night. Spend your Embers on Yule gear for your warriors (made for the realm you are in) and decorations for your village: a Yule log fire, a straw Yule goat, a sacred evergreen and more.', 'Decorations go straight into your village. Move them with Edit layout. They are for looks only and never change a raid.', 'Everything you buy is yours to keep. The Long Night itself ends with January.']},
  {v:'3.6.2', d:'Dec 8 2026', notes:['The Wild Hunt rides. From the Long Night, call it down on your village whenever you like: riders, trolls and the Yule Cat\'s brood come for your layout. Watch it, or let it play out and read the report.', 'The Hunt takes no coffers and does not move your Night Raid clock. The more of the village holds, the more Yule Embers it pays.', 'Snow has fallen on the village. Turn it off in Settings if you like.']},
  {v:'3.6.1', d:'Dec 8 2026', notes:['The Yule Cat has a proper face now: slit eyes, a scowl, and fangs.']},
- {v:'3.6', d:'Dec 8 2026', notes:['Yule has come to Ravenmarrow, and with it the Long Night. Find it at the top of the Saga.', 'Twelve hunts in three legs: the Yule Lads and their mother Grýla, the riders of the Wild Hunt and their Lord, and at the end of the dark, the Yule Cat.', 'Hunts pay Yule Embers. Hold on to them.', 'The Long Night ends when the year does.']},
+ {v:'3.6', d:'Dec 8 2026', notes:['Yule has come to Ravenmarrow, and with it the Long Night. Find it at the top of the Saga.', 'Twelve hunts in three legs: the Yule Lads and their mother Grýla, the riders of the Wild Hunt and their Lord, and at the end of the dark, the Yule Cat.', 'Hunts pay Yule Embers. Hold on to them.']},
  {v:'3.5', d:'Nov 19 2026', notes:['Arena raids are fought on real villages now. Pick a friend and your squad and Skirmish band march on the village they laid out, against their squad, Garrison, walls and towers. Watch it or let it play out. Tear down half the village or the Hall to win.', 'When a friend raids you, it shows up as a red battle report you can watch, fought on your village as it stood. Friend raids never cost you anything.', 'Practice spar now attacks your own village, so you can test your layout.', 'Saving a layout shares it with your warband. Anyone who has not laid one out yet defends a starter village.']},
  {v:'3.4.1', d:'Nov 19 2026', notes:['Village taps are easier: tapping a building\'s round badge or name now opens it, including the + over an empty plot, and every building\'s tap area reaches a little past its edges.', 'A finger that wobbles a little while tapping is still a tap, and the map no longer creeps under it.']},
  {v:'3.4', d:'Nov 19 2026', notes:['In Edit layout, tap a building to see what it does where it stands: which towers reach it, how many extra steps the wall costs raiders, and what an Archer Tower covers. It updates live as you drag.', 'Picking a building draws every Archer Tower\'s reach on the ground, so you can see the gaps in your defense.', 'Zoom in closer, and everyone has more to see up close: faces, beards, helmets, cloaks for your warriors, quivers, shields, and nastier dead with ribs, rusted blades, fangs and horns.']},
@@ -2758,7 +2759,7 @@ const Help = (() => {
   ['#bookBtn', () => ({t:'Saga Journal', b:['Your Deeds (achievements that pay bone runes), stats and records.']})],
   ['#gearBtn', () => ({t:'Settings', b:['Sound, speed, effects, your warband, backups, and installing the game.']})],
   ['.tab', el => ({t:TABS[el.dataset.tab][0], b:[TABS[el.dataset.tab][1]]})],
-  ['.yulecard', () => ({t:'The Long Night', b:['A Yule event that ends when the year does. Twelve hunts in three legs, each ending in a boss, out to the Yule Cat.', 'Hunts grow with the realm you are fighting in. Every win pays Yule Embers; first wins pay the most.']})],
+  ['.yulecard', () => ({t:'The Long Night', b:['A Yule event that runs through the end of January. Twelve hunts in three legs, each ending in a boss, out to the Yule Cat.', 'Hunts grow with the realm you are fighting in. Every win pays Yule Embers; first wins pay the most.']})],
   ['.ember', () => ({t:'Yule Embers', b:['Earned in the Long Night. Every hunt you win pays some; the first win of each hunt pays the most.']})],
   ['.bless', () => ({t:'Daily Blessing', b:['Your first win each day pays extra silver, iron and runes. Missing a day costs nothing.']})],
   ['.node[data-r]', el => { const r = +el.dataset.r, s = +el.dataset.s, R = RM.REALMS[r]; const boss = el.classList.contains('boss'); return {t:boss ? R.boss.n : R.name + ', fight ' + (s + 1), b:[boss ? 'The realm\'s boss. Beat it to open the next realm and win a relic.' : 'A fight in ' + R.name + '. Win it to move along the path.', el.classList.contains('lock') ? '<b>Locked.</b> Clear the fight before it first.' : el.classList.contains('done') ? 'Cleared. Replay it any time for more loot.' : 'Tap it to see the enemies and fight.']}; }],
@@ -3577,8 +3578,8 @@ function settleBand(which, unit){
 }
 
 // ---------- v3.6 YULE: the Long Night event ----------
-// Open on her phone until local midnight Dec 31 2026. UI only: nothing in the raid sim reads the date.
-const YULE_END = new Date(2027, 0, 1).getTime();
+// Open on her phone until local midnight Jan 31 2027 (pushed back from Dec 31 in 3.6.4). UI only: nothing in the raid sim reads the date.
+const YULE_END = new Date(2027, 1, 1).getTime();
 function yuleNow(){ return Date.now(); }
 function yuleOpen(){ return yuleNow() < YULE_END; }
 const EMBER_ICON = '<svg class="ico" viewBox="0 0 20 20" width="18" height="18"><defs><radialGradient id="embg" cx=".5" cy=".6"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9fe8ff"/><stop offset="1" stop-color="#1a4a6a"/></radialGradient></defs><path d="M10 1.5 C13 6 16 8 16 12 A6 6 0 0 1 4 12 C4 9 6 7.5 7 5 C8 7 9 7.5 9.5 7.5 C9.5 5.5 9.2 3.5 10 1.5z" fill="url(#embg)"/></svg>';
@@ -3598,7 +3599,7 @@ function yuleScreen(){
  if (!yuleOpen()){ toast('The Long Night is over.'); renderSaga(); return; }
  const won = S.yule.won;
  let h = `<button class="btn small close" id="xs">Close</button><div class="yscreen"><div class="ytag">Yule event</div><h3 style="margin:2px 0 4px">${RM.YULE.name}</h3>
-  <p class="lockmsg" style="margin:0 0 8px">${RM.YULE.sub} Hunts grow with the realm you are fighting in. Ends when the year does.</p>
+  <p class="lockmsg" style="margin:0 0 8px">${RM.YULE.sub} Hunts grow with the realm you are fighting in. Ends with January.</p>
   <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px"><b>Yule Embers</b><span class="row" style="gap:10px">${emberHTML(S.yule.embers)}<button class="btn small" id="traderBtn">Yule Trader</button></span></div>${huntBox()}`;
  RM.YULE.legs.forEach((L, leg) => {
   const open = won >= yuleIdx(leg, 0), c = Math.max(0, Math.min(RM.STAGES, won - yuleIdx(leg, 0)));

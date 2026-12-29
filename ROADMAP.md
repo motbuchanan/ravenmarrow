@@ -1,6 +1,6 @@
 # Ravenmarrow: Roadmap
 
-**Current version:** 3.6.3 · Dec 8 2026
+**Current version:** 3.6.4 · Dec 29 2026
 **Live URL:** https://motbuchanan.github.io/ravenmarrow/ (repo: ravenmarrow, files at the root)
 **What it is:** A gothic Norse boss-battle game drawn entirely in code. A gift build inspired by a mobile Viking strategy RPG, built around boss fights, a warrior roster, and a light village. No money, no accounts, no data leaves the phone.
 
@@ -52,12 +52,15 @@ Her weekend feedback: had a blast, got far, played between Vikingard raids. Comb
 - Engine: PASSIVES (one per warrior), TRICKS per enemy shape (poison, bleed, blind, all-hit), AFFIXES elites (Armored, Frenzied, Vampiric, Hulking) from realm 2 on, DoT/miss/endure events. Tutorial fight has no tricks. Foe stats raised ~12% to offset passives (sim curve unchanged).
 - Village clarity: Now/Next numbers on every building, before/after squad stats on upgrade, bonus chips at the top of every fight, stat annotations on warrior pages.
 
+## Shipped in 3.6.4 (Dec 29 2026)
+- The Yule event now runs through Jan 31 2027 (YULE_END = new Date(2027, 1, 1), local time). Mot: she had not been able to play it because 3.6.3 never went live (the handoff files were uploaded instead of the deploy zip). Copy and changelog updated to say it ends with January.
+
 ## Shipped in 3.6.3 (Dec 8 2026) - Yule event Phase 3: the Yule Trader
 - "Yule Trader" button on the Long Night screen. Prices in Embers; full clear (600) plus a few Hunts buys most of it.
 - Gear (RM.YULE_GEAR, 120 each, one of each while owned): Frost-Bitten Axe (crit), Hunt-Spear (speed), Yule-Cat Furs (block), Grýla's Hide (mending), Ember of the Long Night (mending charm, Ultimate), Hunt-Horn (rage charm, battle-fire). Epic, one fixed affix, tier = frontier() + 1 at purchase (RM.makeYuleItem). Item field `yule` kept by migrate(); itemName() uses the Yule name. Equip Best weights untouched.
 - Decorations (RM.DECOR, bought once): d_log 40, d_bough 40, d_lantern 50, d_wreath 60, d_goat 80 (2x2), d_tree 100 (2x2). Code-drawn (ART.decor). Placed on free ground when bought, moved in Edit layout (tray buttons for any unplaced). In raids they are plain ground (role 'plot'), proven by a same-seed test. Tapping one shows its name.
 - Decorations never leave her phone: packLayout() drops any key not in LK, so Arena publishing and packed recipes never carry them.
-- The event ends at local midnight Dec 31 2026 (yuleOpen()): the card, hunts, Hunt raids, trader, snow and the snow switch disappear. Bought gear and placed decorations stay.
+- The event ends at local midnight Jan 31 2027 since 3.6.4 (yuleOpen()): the card, hunts, Hunt raids, trader, snow and the snow switch disappear. Bought gear and placed decorations stay.
 - Review fixes (break-it, separate reviewer): Wild Hunt reports capped at 3 so they never push out friend or night raids; the Hunt costs no troops (Garrison fights, nobody is lost); a full Armory stops a trader purchase before charging; decorations never seal the village (editCheck runs the gap check without them) and new ones are placed off paths; midnight guards on hunt Next/Again/Retry; help rule limited to Saga nodes. Also fixed an older bug: leaving the Village tab mid-edit now ends edit mode (the line had slipped inside a comment).
 - Tests: yule3.py (browser).
 
